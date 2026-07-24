@@ -9,7 +9,7 @@ Instead, this server acts as a thin, highly reliable proxy between the MCP stand
 ## Architecture
 
 * **Stateless by Design:** This application does not persist any local state.
-* **HTTP/SSE Transport:** This server implements the MCP `StreamableHTTPServerTransport`. It listens on a specified port (default `3000`) for standard HTTP-based MCP connections (e.g., `/sse` endpoint).
+* **HTTP/SSE Transport:** This server implements the standard MCP `SSEServerTransport`. It listens on a specified port (default `3000`) for Server-Sent Events (SSE) connections at `/sse` and POST message payloads at `/messages`.
 * **Application Layer Authentication:** Multi-tenancy is handled at the tool schema level. Every tool exposed to the LLM requires a `dentist_id` parameter. 
 * **Baserow Auth Engine:** Before a tool accesses Google Calendar, the handler intercepts the `dentist_id` argument, securely pulls the tenant's encrypted Google OAuth credentials directly from Baserow via the REST API, decrypts them in-memory, instantiates a headless Google `OAuth2Client`, and performs the requested operation.
 * **Global App Credentials:** The Google Cloud application credentials (`client_id` and `client_secret`) are shared globally and stored in environment variables, keeping the Baserow table lean.
