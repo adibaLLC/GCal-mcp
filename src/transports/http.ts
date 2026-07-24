@@ -49,7 +49,7 @@ export class HttpTransportHandler {
 
         if (req.method === 'GET' && url.pathname === '/sse') {
           logger.info('New SSE connection established');
-          const transport = new SSEServerTransport('/message', res);
+          const transport = new SSEServerTransport('/messages', res);
           await this.server.connect(transport);
           transports.set(transport.sessionId, transport);
 
@@ -60,7 +60,7 @@ export class HttpTransportHandler {
           return;
         }
 
-        if (req.method === 'POST' && url.pathname === '/message') {
+        if (req.method === 'POST' && (url.pathname === '/messages' || url.pathname === '/message')) {
           const sessionId = url.searchParams.get('sessionId');
           if (!sessionId) {
             res.writeHead(400, { 'Content-Type': 'application/json' });
@@ -82,6 +82,7 @@ export class HttpTransportHandler {
         res.writeHead(404, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ error: 'Not found' }));
       } catch (error) {
+        console.error('Error handling MCP request:', error);
         logger.error({ err: error, stack: error instanceof Error ? error.stack : undefined }, 'Error handling request');
         if (!res.headersSent) {
           res.writeHead(500, { 'Content-Type': 'application/json' });
