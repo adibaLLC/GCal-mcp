@@ -13,15 +13,20 @@ export interface BaserowCredentials {
  * @param rowId The Baserow row ID
  */
 export async function fetchBaserowToken(rowId: string): Promise<BaserowCredentials> {
-  const baseUrl = process.env.BASEROW_API_URL || 'https://api.baserow.io';
-  const apiToken = process.env.BASEROW_API_TOKEN;
+  const baseUrl = process.env.BASEROW_URL || 'https://api.baserow.io';
+  const apiToken = process.env.BASEROW_DATABASE_TOKEN;
+  const tableId = process.env.BASEROW_TABLE_ID;
 
   if (!apiToken) {
-    throw new Error('BASEROW_API_TOKEN must be set');
+    throw new Error('BASEROW_DATABASE_TOKEN must be set');
+  }
+  
+  if (!tableId) {
+    throw new Error('BASEROW_TABLE_ID must be set');
   }
 
   const cleanBaseUrl = baseUrl.replace(/\/$/, '');
-  const url = `${cleanBaseUrl}/api/database/rows/table/759/${rowId}/?user_field_names=true`;
+  const url = `${cleanBaseUrl}/api/database/rows/table/${tableId}/${rowId}/?user_field_names=true`;
   
   const response = await fetch(url, {
     method: 'GET',

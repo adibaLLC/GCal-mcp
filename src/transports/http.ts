@@ -1,7 +1,6 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
+import { SSEServerTransport } from "@modelcontextprotocol/sdk/server/sse.js";
 import http from "http";
-import { authContext } from "../context.js";
 import pino from "pino";
 
 const logger = pino();
@@ -21,21 +20,16 @@ export class HttpTransportHandler {
   }
 
   async connect(): Promise<void> {
-    const port = this.config.port || 3000;
+    const port = this.config.port || process.env.PORT ? parseInt(process.env.PORT as string, 10) : 3000;
     const host = this.config.host || '0.0.0.0';
 
-    // Configure transport for stateless mode
-    const transport = new StreamableHTTPServerTransport({
-      sessionIdGenerator: undefined
-    });
-
-    await this.server.connect(transport);
+    const transports = new Map<string, SSEServerTransport>();
 
     const httpServer = http.createServer(async (req, res) => {
       // CORS for n8n
       res.setHeader('Access-Control-Allow-Origin', '*');
       res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-      res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Baserow-Row-Id, X-Timezone');
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, Accept, X-Baserow-Row-Id, X-Timezone');
       
       if (req.method === 'OPTIONS') {
         res.writeHead(200);
@@ -51,16 +45,49 @@ export class HttpTransportHandler {
       }
 
       try {
-        // We removed n8n-specific auth headers (X-Baserow-Row-Id, X-Timezone)
-        // Authentication is now routed in the application layer via dentist_id in tool schemas.
-        await transport.handleRequest(req, res);
+        const url = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
+
+        if (req.method === 'GET' && url.pathname === '/sse') {
+          logger.info('New SSE connection established');
+          const transport = new SSEServerTransport('/message', res);
+          await this.server.connect(transport);
+          transports.set(transport.sessionId, transport);
+
+          res.on('close', () => {
+            logger.info({ sessionId: transport.sessionId }, 'SSE connection closed');
+            transports.delete(transport.sessionId);
+          });
+          return;
+        }
+
+        if (req.method === 'POST' && url.pathname === '/message') {
+          const sessionId = url.searchParams.get('sessionId');
+          if (!sessionId) {
+            res.writeHead(400, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ error: 'Missing sessionId parameter' }));
+            return;
+          }
+
+          const transport = transports.get(sessionId);
+          if (!transport) {
+            res.writeHead(404, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ error: 'Session not found' }));
+            return;
+          }
+
+          await transport.handlePostMessage(req, res);
+          return;
+        }
+
+        res.writeHead(404, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: 'Not found' }));
       } catch (error) {
-        logger.error({ err: error }, 'Error handling request');
+        logger.error({ err: error, stack: error instanceof Error ? error.stack : undefined }, 'Error handling request');
         if (!res.headersSent) {
           res.writeHead(500, { 'Content-Type': 'application/json' });
           res.end(JSON.stringify({
             jsonrpc: '2.0',
-            error: { code: -32603, message: 'Internal server error' },
+            error: { code: -32603, message: 'Internal server error', details: error instanceof Error ? error.message : String(error) },
             id: null,
           }));
         }
@@ -68,7 +95,7 @@ export class HttpTransportHandler {
     });
 
     httpServer.listen(port, host, () => {
-      logger.info(`Stateless GCal MCP Server listening on http://${host}:${port}`);
+      logger.info(`SSE GCal MCP Server listening on http://${host}:${port}`);
     });
   }
 }

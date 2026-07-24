@@ -30,8 +30,9 @@ Create a `.env` file in the root of the project with your connection and encrypt
 
 ```env
 # Baserow Setup
-BASEROW_API_URL=https://api.baserow.io
-BASEROW_API_TOKEN=your_secure_database_token
+BASEROW_URL=https://api.baserow.io
+BASEROW_DATABASE_TOKEN=your_secure_database_token
+BASEROW_TABLE_ID=your_table_id_here
 
 # Encryption
 MASTER_ENCRYPTION_KEY=your_32_byte_aes_256_key_here
@@ -58,40 +59,41 @@ npm run build
 npm start
 ```
 
-#### Option B: Docker with Traefik via Portainer
+#### Option B: Docker / Portainer Deployment
 
-To deploy the Google Calendar MCP on a Docker environment managed by Portainer and routed via Traefik, you can use a Stack with the following `docker-compose.yml`:
+* Do not hardcode secrets into the `docker-compose.yml`.
+* Use the Portainer "Environment variables" UI to store sensitive keys securely.
+* Provide the following template for the stack configuration, demonstrating the `${VAR_NAME}` mapping technique:
 
 ```yaml
-version: "3.8"
+version: '3.8'
 
 services:
   gcal-mcp:
-    build: .
+    build: https://github.com/adibaLLC/GCal-mcp.git
     container_name: gcal-mcp
     restart: unless-stopped
-    env_file: stack.env # Used by Portainer natively
+    expose:
+      - "3000"
+    environment:
+      # Hardcoded non-sensitive settings:
+      - PORT=3000
+      - BASEROW_URL=https://api.baserow.io
+      - BASEROW_TABLE_ID=your_table_id
+      # Secrets securely mapped from Portainer UI fields:
+      - BASEROW_DATABASE_TOKEN=${BASEROW_API_TOKEN}
+      - MASTER_ENCRYPTION_KEY=${MASTER_ENCRYPTION_KEY}
+      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
+      - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET}
     networks:
-      - proxy
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.gcal-mcp.rule=Host(`gcal-mcp.yourdomain.com`)"
-      - "traefik.http.routers.gcal-mcp.entrypoints=websecure"
-      - "traefik.http.routers.gcal-mcp.tls.certresolver=letsencrypt" 
-      - "traefik.http.services.gcal-mcp.loadbalancer.server.port=3000"
+      proxy:
+        aliases:
+          - gcal-mcp
 
 networks:
   proxy:
     external: true
 ```
-
-**Portainer Setup Steps:**
-1. Open Portainer and navigate to your Environment -> **Stacks**.
-2. Click **Add stack** and give it a name (e.g., `gcal-mcp`).
-3. Paste the `docker-compose.yml` snippet into the Web editor (adjust the `Host` rule as needed).
-4. Under the **Environment variables** section, use the **Advanced mode** to paste the contents of your `.env` file.
-5. Make sure the external network (`proxy`) matches your Traefik network.
-6. Click **Deploy the stack**.
 
 ### 4. Integration with n8n
 

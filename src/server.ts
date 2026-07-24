@@ -24,9 +24,25 @@ export class GoogleCalendarMcpServer {
   }
 
   async initialize(): Promise<void> {
+    this.validateEnvironment();
     // Set up Modern Tool Definitions
     this.registerTools();
     this.setupGracefulShutdown();
+  }
+
+  private validateEnvironment(): void {
+    const requiredVars = [
+      'BASEROW_URL',
+      'BASEROW_DATABASE_TOKEN',
+      'BASEROW_TABLE_ID',
+      'MASTER_ENCRYPTION_KEY',
+      'GOOGLE_CLIENT_ID',
+      'GOOGLE_CLIENT_SECRET'
+    ];
+    const missingVars = requiredVars.filter(varName => !process.env[varName]);
+    if (missingVars.length > 0) {
+      throw new Error(`Missing required environment variables: ${missingVars.join(', ')}`);
+    }
   }
 
   private registerTools(): void {

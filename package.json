@@ -1,6 +1,6 @@
 {
   "name": "google-calendar-mcp-stateless",
-  "version": "1.0.0",
+  "version": "0.3.0",
   "description": "Stateless Google Calendar MCP Proxy for n8n",
   "type": "module",
   "main": "build/index.js",
