@@ -61,17 +61,18 @@ export class GoogleCalendarMcpServer {
       serverAny._requestHandlers.set('tools/list', async (request: any, extra: any) => {
         const response = await originalHandler(request, extra);
         
-        const removeAdditionalProperties = (obj: any) => {
+        const removeUnsupportedKeys = (obj: any) => {
           if (Array.isArray(obj)) {
-            obj.forEach(removeAdditionalProperties);
+            obj.forEach(removeUnsupportedKeys);
           } else if (obj !== null && typeof obj === 'object') {
             delete obj.additionalProperties;
-            for (const key in obj) removeAdditionalProperties(obj[key]);
+            delete obj.$schema;
+            for (const key in obj) removeUnsupportedKeys(obj[key]);
           }
         };
 
         if (response?.tools) {
-          response.tools.forEach((tool: any) => removeAdditionalProperties(tool.inputSchema));
+          response.tools.forEach((tool: any) => removeUnsupportedKeys(tool.inputSchema));
         }
         
         return response;
