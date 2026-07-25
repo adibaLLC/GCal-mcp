@@ -11,19 +11,28 @@ export interface HttpTransportConfig {
 }
 
 export class HttpTransportHandler {
-  private server: McpServer;
+  private createServer: () => McpServer;
   private config: HttpTransportConfig;
 
-  constructor(server: McpServer, config: HttpTransportConfig = {}) {
-    this.server = server;
+  constructor(createServer: () => McpServer, config: HttpTransportConfig = {}) {
+    this.createServer = createServer;
     this.config = config;
   }
 
   async connect(): Promise<void> {
-    const port = this.config.port || process.env.PORT ? parseInt(process.env.PORT as string, 10) : 3000;
+    let port = 3000;
+    if (this.config.port !== undefined) {
+      port = this.config.port;
+    } else if (process.env.PORT) {
+      port = parseInt(process.env.PORT, 10);
+      if (isNaN(port)) {
+        throw new Error(`Invalid port: ${process.env.PORT}`);
+      }
+    }
     const host = this.config.host || '0.0.0.0';
 
     const transports = new Map<string, SSEServerTransport>();
+    const servers = new Map<string, McpServer>();
 
     const httpServer = http.createServer(async (req, res) => {
       // CORS for n8n
@@ -49,13 +58,22 @@ export class HttpTransportHandler {
 
         if (req.method === 'GET' && url.pathname === '/sse') {
           logger.info('New SSE connection established');
+          const mcpServer = this.createServer();
           const transport = new SSEServerTransport('/messages', res);
-          await this.server.connect(transport);
+          await mcpServer.connect(transport);
+          
           transports.set(transport.sessionId, transport);
+          servers.set(transport.sessionId, mcpServer);
 
           res.on('close', () => {
             logger.info({ sessionId: transport.sessionId }, 'SSE connection closed');
             transports.delete(transport.sessionId);
+            
+            const serverToClose = servers.get(transport.sessionId);
+            if (serverToClose) {
+              serverToClose.close().catch(err => logger.error({ err }, 'Error closing MCP server'));
+              servers.delete(transport.sessionId);
+            }
           });
           return;
         }

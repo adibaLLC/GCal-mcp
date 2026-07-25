@@ -18,16 +18,21 @@ export class GoogleCalendarMcpServer {
 
   constructor(config: ServerConfig) {
     this.config = config;
-    this.server = new McpServer({
+    this.server = this.createMcpServer();
+  }
+
+  public createMcpServer(): McpServer {
+    const server = new McpServer({
       name: "google-calendar",
       version: SERVER_VERSION
     });
+    ToolRegistry.registerAll(server, this.executeWithHandler.bind(this), this.config);
+    this.sanitizeToolSchemas(server);
+    return server;
   }
 
   async initialize(): Promise<void> {
     this.validateEnvironment();
-    // Set up Modern Tool Definitions
-    this.registerTools();
     this.setupGracefulShutdown();
   }
 
@@ -46,15 +51,10 @@ export class GoogleCalendarMcpServer {
     }
   }
 
-  private registerTools(): void {
-    ToolRegistry.registerAll(this.server, this.executeWithHandler.bind(this), this.config);
-    this.sanitizeToolSchemas();
-  }
-
-  private sanitizeToolSchemas(): void {
+  private sanitizeToolSchemas(mcpServer: McpServer): void {
     // ponytail: monkey-patch tools/list handler to strip additionalProperties (Gemini compat).
     // Add cleaner SDK hook when available.
-    const serverAny = (this.server as any).server;
+    const serverAny = (mcpServer as any).server;
     const originalHandler = serverAny._requestHandlers.get('tools/list');
     
     if (originalHandler) {
@@ -97,7 +97,7 @@ export class GoogleCalendarMcpServer {
       port: process.env.PORT ? parseInt(process.env.PORT, 10) : 3000,
       host: '0.0.0.0'
     };
-    const httpHandler = new HttpTransportHandler(this.server, httpConfig);
+    const httpHandler = new HttpTransportHandler(() => this.createMcpServer(), httpConfig);
     await httpHandler.connect();
   }
 
