@@ -13,10 +13,16 @@ export function decryptToken(cipherText: string): string {
     throw new Error('MASTER_ENCRYPTION_KEY environment variable is missing.');
   }
 
+  let key = Buffer.from(encryptionKey, 'utf-8');
+  
+  // Support 64-character hex strings commonly used for 32-byte keys
+  if (key.length === 64 && /^[0-9a-fA-F]+$/.test(encryptionKey)) {
+    key = Buffer.from(encryptionKey, 'hex');
+  }
+
   // Ensure key is exactly 32 bytes (256 bits)
-  const key = Buffer.from(encryptionKey, 'utf-8');
   if (key.length !== 32) {
-    throw new Error('MASTER_ENCRYPTION_KEY must be exactly 32 bytes long.');
+    throw new Error(`MASTER_ENCRYPTION_KEY must be exactly 32 bytes long. Received length: ${key.length} bytes (string length: ${encryptionKey.length}). Please check for quotes or trailing spaces.`);
   }
 
   const parts = cipherText.split(':');
