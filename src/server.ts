@@ -48,6 +48,35 @@ export class GoogleCalendarMcpServer {
 
   private registerTools(): void {
     ToolRegistry.registerAll(this.server, this.executeWithHandler.bind(this), this.config);
+    this.sanitizeToolSchemas();
+  }
+
+  private sanitizeToolSchemas(): void {
+    // ponytail: monkey-patch tools/list handler to strip additionalProperties (Gemini compat).
+    // Add cleaner SDK hook when available.
+    const serverAny = (this.server as any).server;
+    const originalHandler = serverAny._requestHandlers.get('tools/list');
+    
+    if (originalHandler) {
+      serverAny._requestHandlers.set('tools/list', async (request: any, extra: any) => {
+        const response = await originalHandler(request, extra);
+        
+        const removeAdditionalProperties = (obj: any) => {
+          if (Array.isArray(obj)) {
+            obj.forEach(removeAdditionalProperties);
+          } else if (obj !== null && typeof obj === 'object') {
+            delete obj.additionalProperties;
+            for (const key in obj) removeAdditionalProperties(obj[key]);
+          }
+        };
+
+        if (response?.tools) {
+          response.tools.forEach((tool: any) => removeAdditionalProperties(tool.inputSchema));
+        }
+        
+        return response;
+      });
+    }
   }
 
   private async executeWithHandler(handler: any, args: any): Promise<{ content: Array<{ type: "text"; text: string }> }> {

@@ -123,3 +123,4 @@ If you are extending this server:
 1. Do not add state.
 2. Do not add caching layers for tokens; let Baserow handle the data persistence. If performance becomes an issue, implement caching *at the n8n layer*.
 3. Keep handlers simple. Extract data from `this.getClient()`, use `googleapis`, format the response, and return.
+4. Schema sanitization: `additionalProperties` is automatically stripped from tool schemas in `server.ts` to maintain compatibility with Google Gemini's function calling API.

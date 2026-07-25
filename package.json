@@ -1,7 +1,7 @@
 {
   "name": "google-calendar-mcp-stateless",
-  "version": "0.3.0",
-  "description": "Stateless Google Calendar MCP Proxy for n8n",
+  "version": "0.4.0",
+  "description": "Stateless Google Calendar MCP server with Baserow credential engine for n8n/Flowise integration.",
   "type": "module",
   "main": "build/index.js",
   "bin": {
