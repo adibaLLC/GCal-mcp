@@ -19,6 +19,13 @@ export function decryptToken(cipherText: string): string {
   if (key.length === 64 && /^[0-9a-fA-F]+$/.test(encryptionKey)) {
     key = Buffer.from(encryptionKey, 'hex');
   }
+  // Support 44-character base64 strings commonly used for 32-byte keys
+  else if (encryptionKey.length === 44 && encryptionKey.endsWith('=')) {
+    const b64Buf = Buffer.from(encryptionKey, 'base64');
+    if (b64Buf.length === 32) {
+      key = b64Buf;
+    }
+  }
 
   // Ensure key is exactly 32 bytes (256 bits)
   if (key.length !== 32) {
