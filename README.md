@@ -110,7 +110,7 @@ This MCP server exposes the following Google Calendar tools. Note that every too
 * `list-events`: Fetch events from a calendar.
 * `search-events`: Free-text search across a calendar.
 * `get-event`: Retrieve a specific event by ID.
-* `create-event`: Insert a new event.
+* `create-event`: Insert a new event. (Note: `start` and `end` use nested objects like `{dateTime, date, timeZone}` to strictly align with Google Calendar API).
 * `create-events`: Bulk insert multiple events.
 * `update-event`: Patch an existing event.
 * `delete-event`: Remove an event.

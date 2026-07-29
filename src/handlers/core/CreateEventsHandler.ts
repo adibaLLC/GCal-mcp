@@ -3,27 +3,10 @@ import { BaseToolHandler } from "./BaseToolHandler.js";
 import { createStructuredResponse } from "../../utils/response-builder.js";
 import { convertGoogleEventToStructured, StructuredEvent } from "../../types/structured-responses.js";
 
-interface CreateEventsArgs {
-  calendarId?: string;
-  events: Array<{
-    summary: string;
-    description?: string;
-    location?: string;
-    startTime: string;
-    endTime: string;
-    timeZone?: string;
-    attendees?: string[];
-    colorId?: string;
-    visibility?: 'default' | 'public' | 'private' | 'confidential';
-    transparency?: 'opaque' | 'transparent';
-    reminders?: { useDefault: boolean; overrides?: Array<{ method: string; minutes: number }> };
-  }>;
-  sendUpdates?: 'all' | 'externalOnly' | 'none';
-  timeZone?: string;
-}
+import { CreateEventsInput } from "../../tools/registry.js";
 
 export class CreateEventsHandler extends BaseToolHandler {
-    async runTool(args: CreateEventsArgs): Promise<CallToolResult> {
+    async runTool(args: CreateEventsInput): Promise<CallToolResult> {
         const client = await this.getClient();
         const calendarId = await this.resolveCalendarId(client, args.calendarId || 'primary');
         const calendar = this.getCalendar(client);
@@ -39,21 +22,18 @@ export class CreateEventsHandler extends BaseToolHandler {
             for (let i = 0; i < args.events.length; i++) {
                 const eventArg = args.events[i];
                 try {
-                    const { timeMin, timeMax, timezone } = await this.normalizeTimeRange(
-                        eventArg.startTime, eventArg.endTime, eventArg.timeZone || defaultTimezone
-                    );
-                    
                     const event: any = {
                         summary: eventArg.summary,
                         description: eventArg.description,
                         location: eventArg.location,
-                        start: { dateTime: timeMin, timeZone: timezone },
-                        end: { dateTime: timeMax, timeZone: timezone },
-                        attendees: eventArg.attendees?.map(email => ({ email })),
+                        start: eventArg.start,
+                        end: eventArg.end,
+                        attendees: eventArg.attendees,
                         colorId: eventArg.colorId,
                         visibility: eventArg.visibility,
                         transparency: eventArg.transparency,
-                        reminders: eventArg.reminders
+                        reminders: eventArg.reminders,
+                        conferenceData: eventArg.conferenceData
                     };
 
                     const response = await calendar.events.insert({

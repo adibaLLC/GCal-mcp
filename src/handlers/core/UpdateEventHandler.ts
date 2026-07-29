@@ -3,26 +3,10 @@ import { BaseToolHandler } from "./BaseToolHandler.js";
 import { createStructuredResponse } from "../../utils/response-builder.js";
 import { convertGoogleEventToStructured } from "../../types/structured-responses.js";
 
-interface UpdateEventArgs {
-  calendarId?: string;
-  eventId: string;
-  summary?: string;
-  description?: string;
-  location?: string;
-  startTime?: string;
-  endTime?: string;
-  timeZone?: string;
-  attendees?: string[];
-  sendUpdates?: 'all' | 'externalOnly' | 'none';
-  recurrence?: string[];
-  colorId?: string;
-  visibility?: 'default' | 'public' | 'private' | 'confidential';
-  transparency?: 'opaque' | 'transparent';
-  reminders?: { useDefault: boolean; overrides?: Array<{ method: string; minutes: number }> };
-}
+import { UpdateEventInput } from "../../tools/registry.js";
 
 export class UpdateEventHandler extends BaseToolHandler {
-    async runTool(args: UpdateEventArgs): Promise<CallToolResult> {
+    async runTool(args: UpdateEventInput): Promise<CallToolResult> {
         const client = await this.getClient();
         const calendarId = await this.resolveCalendarId(client, args.calendarId || 'primary');
         const calendar = this.getCalendar(client);
@@ -45,19 +29,11 @@ export class UpdateEventHandler extends BaseToolHandler {
             if (args.reminders !== undefined) event.reminders = args.reminders;
             if (args.recurrence !== undefined) event.recurrence = args.recurrence;
 
-            if (args.startTime || args.endTime || args.timeZone) {
-                const { timeMin, timeMax, timezone } = await this.normalizeTimeRange(
-                    args.startTime || event.start?.dateTime || event.start?.date,
-                    args.endTime || event.end?.dateTime || event.end?.date,
-                    args.timeZone || event.start?.timeZone
-                );
-                
-                if (args.startTime) event.start = { dateTime: timeMin, timeZone: timezone };
-                if (args.endTime) event.end = { dateTime: timeMax, timeZone: timezone };
-            }
+            if (args.start !== undefined) event.start = args.start;
+            if (args.end !== undefined) event.end = args.end;
 
             if (args.attendees !== undefined) {
-                event.attendees = args.attendees.map(email => ({ email }));
+                event.attendees = args.attendees;
             }
 
             const response = await calendar.events.update({

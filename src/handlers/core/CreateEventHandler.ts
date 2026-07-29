@@ -3,45 +3,22 @@ import { BaseToolHandler } from "./BaseToolHandler.js";
 import { createStructuredResponse } from "../../utils/response-builder.js";
 import { convertGoogleEventToStructured } from "../../types/structured-responses.js";
 
-interface CreateEventArgs {
-  calendarId?: string;
-  summary: string;
-  description?: string;
-  location?: string;
-  startTime: string;
-  endTime: string;
-  timeZone?: string;
-  attendees?: string[];
-  sendUpdates?: 'all' | 'externalOnly' | 'none';
-  recurrence?: string[];
-  colorId?: string;
-  visibility?: 'default' | 'public' | 'private' | 'confidential';
-  transparency?: 'opaque' | 'transparent';
-  reminders?: { useDefault: boolean; overrides?: Array<{ method: string; minutes: number }> };
-  conferenceData?: {
-    createRequest: {
-      requestId: string;
-      conferenceSolutionKey: { type: string };
-    }
-  };
-}
+import { CreateEventInput } from "../../tools/registry.js";
 
 export class CreateEventHandler extends BaseToolHandler {
-    async runTool(args: CreateEventArgs): Promise<CallToolResult> {
+    async runTool(args: CreateEventInput): Promise<CallToolResult> {
         const client = await this.getClient();
         const calendarId = await this.resolveCalendarId(client, args.calendarId || 'primary');
         const calendar = this.getCalendar(client);
         
         try {
-            const { timeMin, timeMax, timezone } = await this.normalizeTimeRange(args.startTime, args.endTime, args.timeZone);
-            
             const event: any = {
                 summary: args.summary,
                 description: args.description,
                 location: args.location,
-                start: { dateTime: timeMin, timeZone: timezone },
-                end: { dateTime: timeMax, timeZone: timezone },
-                attendees: args.attendees?.map(email => ({ email })),
+                start: args.start,
+                end: args.end,
+                attendees: args.attendees,
                 recurrence: args.recurrence,
                 colorId: args.colorId,
                 visibility: args.visibility,
