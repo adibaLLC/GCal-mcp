@@ -12,7 +12,7 @@ export class CreateEventsHandler extends BaseToolHandler {
         const calendar = this.getCalendar(client);
         
         try {
-            const defaultTimezone = args.timeZone || this.getTimezone();
+            const defaultTimezone = args.timeZone || await this.getCalendarTimezone(client, calendarId);
             const results: StructuredEvent[] = [];
             const errors: any[] = [];
             
@@ -26,8 +26,8 @@ export class CreateEventsHandler extends BaseToolHandler {
                         summary: eventArg.summary,
                         description: eventArg.description,
                         location: eventArg.location,
-                        start: eventArg.start,
-                        end: eventArg.end,
+                        start: this.parseTimeInput(eventArg.start, eventArg.timeZone || defaultTimezone),
+                        end: this.parseTimeInput(eventArg.end, eventArg.timeZone || defaultTimezone),
                         attendees: eventArg.attendees,
                         colorId: eventArg.colorId,
                         visibility: eventArg.visibility,

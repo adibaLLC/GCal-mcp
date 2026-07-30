@@ -10,14 +10,15 @@ export class CreateEventHandler extends BaseToolHandler {
         const client = await this.getClient();
         const calendarId = await this.resolveCalendarId(client, args.calendarId || 'primary');
         const calendar = this.getCalendar(client);
+        const defaultTimezone = args.timeZone || await this.getCalendarTimezone(client, calendarId);
         
         try {
             const event: any = {
                 summary: args.summary,
                 description: args.description,
                 location: args.location,
-                start: args.start,
-                end: args.end,
+                start: this.parseTimeInput(args.start, defaultTimezone),
+                end: this.parseTimeInput(args.end, defaultTimezone),
                 attendees: args.attendees,
                 recurrence: args.recurrence,
                 colorId: args.colorId,

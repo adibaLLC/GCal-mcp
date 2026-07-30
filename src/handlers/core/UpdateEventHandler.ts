@@ -10,6 +10,7 @@ export class UpdateEventHandler extends BaseToolHandler {
         const client = await this.getClient();
         const calendarId = await this.resolveCalendarId(client, args.calendarId || 'primary');
         const calendar = this.getCalendar(client);
+        const defaultTimezone = args.timeZone || await this.getCalendarTimezone(client, calendarId);
         
         try {
             // First get the existing event to preserve fields not being updated
@@ -29,8 +30,8 @@ export class UpdateEventHandler extends BaseToolHandler {
             if (args.reminders !== undefined) event.reminders = args.reminders;
             if (args.recurrence !== undefined) event.recurrence = args.recurrence;
 
-            if (args.start !== undefined) event.start = args.start;
-            if (args.end !== undefined) event.end = args.end;
+            if (args.start !== undefined) event.start = this.parseTimeInput(args.start, defaultTimezone);
+            if (args.end !== undefined) event.end = this.parseTimeInput(args.end, defaultTimezone);
 
             if (args.attendees !== undefined) {
                 event.attendees = args.attendees;

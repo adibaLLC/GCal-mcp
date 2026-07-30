@@ -43,6 +43,38 @@ export abstract class BaseToolHandler<TArgs = any> {
         };
     }
 
+    protected async getCalendarTimezone(client: OAuth2Client, calendarId: string): Promise<string> {
+        try {
+            const calendar = this.getCalendar(client);
+            const response = await calendar.calendars.get({ calendarId });
+            return response.data.timeZone || this.getTimezone();
+        } catch (error) {
+            return this.getTimezone();
+        }
+    }
+
+    protected parseTimeInput(val: string | undefined, defaultTimezone: string): { dateTime?: string; date?: string; timeZone?: string } | undefined {
+        if (!val) return undefined;
+        const trimmed = val.trim();
+        
+        // Handle JSON format
+        if (trimmed.startsWith('{')) {
+            try {
+                return JSON.parse(trimmed);
+            } catch {
+                // Ignore, handled by zod validator earlier
+            }
+        }
+        
+        // Handle flat string format
+        if (trimmed.length === 10) { // YYYY-MM-DD
+            return { date: trimmed };
+        } else {
+            // Convert timezone-naive wall clock time to strict RFC3339 UTC time
+            return { dateTime: convertToRFC3339(trimmed, defaultTimezone), timeZone: defaultTimezone };
+        }
+    }
+
     protected async resolveCalendarId(client: OAuth2Client, nameOrId: string): Promise<string> {
         if (nameOrId === 'primary' || nameOrId.includes('@')) return nameOrId;
         try {

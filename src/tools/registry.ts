@@ -342,16 +342,20 @@ export const ToolSchemas = {
     eventId: z.string().optional().describe("Optional custom event ID (5-1024 characters, base32hex encoding: lowercase letters a-v and digits 0-9 only). If not provided, Google Calendar will generate one."),
     summary: z.string().describe("Title of the event"),
     description: z.string().optional().describe("Description/notes for the event"),
-    start: z.object({
-      dateTime: z.string().optional().describe("ISO 8601 format for timed events, e.g., '2025-01-01T10:00:00-03:00'"),
-      date: z.string().optional().describe("YYYY-MM-DD format for all-day events, e.g., '2025-01-01'"),
-      timeZone: z.string().optional().describe("IANA timezone, e.g., 'America/Los_Angeles'")
-    }).describe("Event start time. Provide either dateTime or date."),
-    end: z.object({
-      dateTime: z.string().optional().describe("ISO 8601 format for timed events, e.g., '2025-01-01T11:00:00-03:00'"),
-      date: z.string().optional().describe("YYYY-MM-DD format for all-day events, e.g., '2025-01-02' (exclusive)"),
-      timeZone: z.string().optional().describe("IANA timezone, e.g., 'America/Los_Angeles'")
-    }).describe("Event end time. Provide either dateTime or date."),
+    start: z.string()
+      .superRefine(superRefineTimeInput)
+      .describe(
+        "Event start time. String format: '2025-01-01T10:00:00' (timed) or '2025-01-01' (all-day). " +
+        "For per-field timezone, use JSON: '{\"dateTime\": \"2025-01-01T10:00:00\", \"timeZone\": \"America/Los_Angeles\"}'. " +
+        "Note: If the dateTime already includes a timezone offset, the embedded timezone takes precedence over the timeZone field."
+      ),
+    end: z.string()
+      .superRefine(superRefineTimeInput)
+      .describe(
+        "Event end time. String format: '2025-01-01T11:00:00' (timed) or '2025-01-02' (all-day, exclusive). " +
+        "For per-field timezone, use JSON: '{\"dateTime\": \"2025-01-01T11:00:00\", \"timeZone\": \"America/New_York\"}'. " +
+        "Note: If the dateTime already includes a timezone offset, the embedded timezone takes precedence over the timeZone field."
+      ),
     timeZone: z.string().optional().describe(
       "Timezone as IANA Time Zone Database name (e.g., America/Los_Angeles). Takes priority over calendar's default timezone. Only used for timezone-naive datetime strings."
     ),
@@ -497,16 +501,12 @@ export const ToolSchemas = {
     ),
     events: z.array(z.object({
       summary: z.string().describe("Title of the event"),
-      start: z.object({
-        dateTime: z.string().optional(),
-        date: z.string().optional(),
-        timeZone: z.string().optional()
-      }).describe("Event start time. Provide either dateTime or date."),
-      end: z.object({
-        dateTime: z.string().optional(),
-        date: z.string().optional(),
-        timeZone: z.string().optional()
-      }).describe("Event end time. Provide either dateTime or date."),
+      start: z.string()
+        .superRefine(superRefineTimeInput)
+        .describe("Event start time: '2025-01-01T10:00:00' for timed events or '2025-01-01' for all-day events"),
+      end: z.string()
+        .superRefine(superRefineTimeInput)
+        .describe("Event end time: '2025-01-01T11:00:00' for timed events or '2025-01-02' for all-day events (exclusive)"),
       calendarId: z.string().optional().describe("Override calendar ID for this event"),
       timeZone: z.string().optional().describe("Override timezone for this event"),
       description: z.string().optional().describe("Description/notes for the event"),
@@ -557,16 +557,20 @@ export const ToolSchemas = {
     eventId: z.string().describe("ID of the event to update"),
     summary: z.string().optional().describe("Updated title of the event"),
     description: z.string().optional().describe("Updated description/notes"),
-    start: z.object({
-      dateTime: z.string().optional(),
-      date: z.string().optional(),
-      timeZone: z.string().optional()
-    }).optional().describe("Updated start time. Provide either dateTime or date."),
-    end: z.object({
-      dateTime: z.string().optional(),
-      date: z.string().optional(),
-      timeZone: z.string().optional()
-    }).optional().describe("Updated end time. Provide either dateTime or date."),
+    start: z.string()
+      .superRefine(superRefineTimeInput)
+      .describe(
+        "Updated start time. String format: '2025-01-01T10:00:00' (timed) or '2025-01-01' (all-day). " +
+        "For per-field timezone, use JSON: '{\"dateTime\": \"2025-01-01T10:00:00\", \"timeZone\": \"America/Los_Angeles\"}'. "
+      )
+      .optional(),
+    end: z.string()
+      .superRefine(superRefineTimeInput)
+      .describe(
+        "Updated end time. String format: '2025-01-01T11:00:00' (timed) or '2025-01-02' (all-day, exclusive). " +
+        "For per-field timezone, use JSON: '{\"dateTime\": \"2025-01-01T11:00:00\", \"timeZone\": \"America/New_York\"}'. "
+      )
+      .optional(),
     timeZone: z.string().optional().describe("Updated timezone as IANA Time Zone Database name. If not provided, uses the calendar's default timezone."),
     location: z.string().optional().describe("Updated location"),
     attendees: z.array(z.object({
