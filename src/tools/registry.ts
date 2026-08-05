@@ -743,7 +743,7 @@ export const ToolSchemas = {
     treatment_id: z.number().optional().describe("Optional treatment ID from Baserow"),
     duration_minutes: z.number().optional().describe("Manual override for appointment length in minutes"),
     buffer_minutes: z.number().optional().describe("Gap to leave between appointments in minutes (default 0)"),
-    search_window_hours: z.number().optional().describe("How many hours before/after the target_time to search (default 2)")
+    search_days: z.number().optional().describe("How many days forward to search from target_time. Stops early if it finds 2 slots (default 30)")
   })
 } as const;
 

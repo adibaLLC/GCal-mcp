@@ -115,7 +115,7 @@ This MCP server exposes the following Google Calendar tools. Note that every too
 * `update-event`: Patch an existing event.
 * `delete-event`: Remove an event.
 * `get-freebusy`: Check free/busy availability.
-* `find-available-slots`: Fetch exact available time slots for a given dentist and date, enforcing clinic working hours and treatment durations.
+* `find-available-slots`: Fetch exact available time slots for a given dentist and date, enforcing clinic working hours and treatment durations. Automatically scans forward up to 30 days to find the next 2 available slots.
 * `get-current-time`: Helpful for LLMs to understand the relative local time.
 * `respond-to-event`: Accept, decline, or mark tentative for invitations.
 

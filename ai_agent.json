@@ -1,0 +1,366 @@
+[
+  {
+    "startTime": 1785416047911,
+    "executionIndex": 36,
+    "source": [
+      {
+        "previousNode": "Route by Media Type",
+        "previousNodeOutput": 0,
+        "previousNodeRun": 0
+      }
+    ],
+    "hints": [],
+    "executionTime": 10043,
+    "metadata": {
+      "nodeWasResumed": true,
+      "subNodeExecutionData": {
+        "actions": [
+          {
+            "action": {
+              "actionType": "ExecutionNodeAction",
+              "nodeName": "GCal-mcp",
+              "input": {
+                "dentist_id": "1",
+                "tool": "GCal_mcp_create-event",
+                "start": "2026-07-31T14:00:00",
+                "end": "2026-07-31T14:29:00",
+                "summary": "Consulta de Avaliação - Alessio",
+                "id": "v6q69708",
+                "calendarId": "4b3a075fd3d0e2cf02196ba06e135085efc439149a50538b0486fbf817b1d38c@group.calendar.google.com"
+              },
+              "type": "ai_tool",
+              "id": "73eenl2e",
+              "metadata": {
+                "itemIndex": 0,
+                "toolName": "GCal_mcp_create-event",
+                "google": {
+                  "thoughtSignature": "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"
+                }
+              }
+            },
+            "nodeName": "GCal-mcp",
+            "runIndex": 4
+          }
+        ],
+        "metadata": {
+          "previousRequests": [
+            {
+              "action": {
+                "tool": "GCal_mcp_get-current-time",
+                "toolInput": {
+                  "dentist_id": "1",
+                  "tool": "GCal_mcp_get-current-time"
+                },
+                "log": "Calling GCal-mcp",
+                "messageLog": [
+                  {
+                    "lc": 1,
+                    "type": "constructor",
+                    "id": [
+                      "langchain_core",
+                      "messages",
+                      "AIMessage"
+                    ],
+                    "kwargs": {
+                      "content": [],
+                      "tool_calls": [
+                        {
+                          "id": "1e0rl3q5",
+                          "name": "GCal_mcp_get-current-time",
+                          "args": {
+                            "dentist_id": "1",
+                            "tool": "GCal_mcp_get-current-time",
+                            "id": "1e0rl3q5"
+                          },
+                          "type": "tool_call"
+                        }
+                      ],
+                      "additional_kwargs": {
+                        "__gemini_function_call_thought_signatures__": {
+                          "1e0rl3q5": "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"
+                        },
+                        "tool_calls": [
+                          {
+                            "id": "1e0rl3q5",
+                            "name": "GCal_mcp_get-current-time",
+                            "args": {
+                              "dentist_id": "1",
+                              "tool": "GCal_mcp_get-current-time",
+                              "id": "1e0rl3q5"
+                            }
+                          }
+                        ],
+                        "signatures": [
+                          "",
+                          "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"
+                        ]
+                      },
+                      "invalid_tool_calls": [],
+                      "response_metadata": {}
+                    }
+                  }
+                ],
+                "toolCallId": "1e0rl3q5",
+                "type": "tool_call"
+              },
+              "observation": "[{\"response\":[{\"type\":\"text\",\"text\":\"{\\\"currentTime\\\":\\\"2026-07-30T12:53:48.759Z\\\",\\\"timezone\\\":\\\"UTC\\\",\\\"localTime\\\":\\\"07/30/2026, 12:53:48 PM UTC\\\",\\\"unixTimestamp\\\":1785416028}\"}]}]"
+            },
+            {
+              "action": {
+                "tool": "GCal_mcp_list-events",
+                "toolInput": {
+                  "calendarId": "9ce80392c9fffe11403df4e9729b4debe312f7501aedf6df4fe75cec23a08044@group.calendar.google.com",
+                  "timeMin": "2026-07-31T00:00:00",
+                  "timeMax": "2026-07-31T23:59:59",
+                  "tool": "GCal_mcp_list-events",
+                  "dentist_id": "1"
+                },
+                "log": "Calling GCal-mcp",
+                "messageLog": [
+                  {
+                    "lc": 1,
+                    "type": "constructor",
+                    "id": [
+                      "langchain_core",
+                      "messages",
+                      "AIMessage"
+                    ],
+                    "kwargs": {
+                      "content": [],
+                      "tool_calls": [
+                        {
+                          "id": "1dlk5zl0",
+                          "name": "GCal_mcp_list-events",
+                          "args": {
+                            "calendarId": "9ce80392c9fffe11403df4e9729b4debe312f7501aedf6df4fe75cec23a08044@group.calendar.google.com",
+                            "id": "1dlk5zl0",
+                            "timeMin": "2026-07-31T00:00:00",
+                            "timeMax": "2026-07-31T23:59:59",
+                            "tool": "GCal_mcp_list-events",
+                            "dentist_id": "1"
+                          },
+                          "type": "tool_call"
+                        }
+                      ],
+                      "additional_kwargs": {
+                        "__gemini_function_call_thought_signatures__": {
+                          "1dlk5zl0": "EooICocIARFNMg8jxrS6YkwFtV/v4yPkdP07zr4TTjm3wWUFta66B8UhV6ty4gUOQSBlc7al42x12NDN5tn1NZwGWp/RrFA9ci37ie4/f/rESBv7zN2NgoUeAh3SwGFFV6v/zSzUb6X9356M8lQdxsBWKpTmqU6rURUIAfy9Tdr5wBXgrCmpe69h5Na+JwistUGxGsYJQLnCuzXqh+nIrXJxAcPogfr1RdCqvxAFUV/U4L3nUL59ywhhbcnoaRQBfqrc1wexQ2S93joND91+GApMSi6yew4evQfQ7sRFra42Tg/Q5Ion3n1+iCvp8QZ3ohOQ0esR6efUTZXW+iL5apNfwozPrKxJPotT+QQBJ163F+fAncvxq243gChztZzgHZLxNU3uw3WOFMY+gk+FQnb1ty0S7uis0hLX8ZkgV9RiGIsq4wCbGS5PocpxSj4wptVwvqZtD8cLClV+6n3ZF3I8o6l9q2+K7ZBK0a7XlM2DFg1XxShet1xGYnfm5deOLWMiAJ4wbi99UWzEL4qm2EHQbqqMIqfUgrmSc8MAc9J2upgwdWKxYw66MlKPjsSk7ahknA+xh3zlVZvpRMMlsk2tVSOezyuiWV4f765BIFBUoFp4aokVNMrrhRPvmepRqQOo4v7mLzkD/Fh9GjPuF/Z2PKHPPDtlUvscYD3v9VMVdCuR3Nsl2YKVPdY1qfrPDOCyG21xBwj+hXD9yjOzuhsDLQYgoUixWnUWvnkZnzOgQXAVWZjVTUpmO8U5g0iEg/XLUHKKivRKvFrMykraKRmp32B64ja6kJA/XY/sYMnoRZ5DUjJTAeVKO5bnznw22lJD1nqWE41hf7PhKXtIM/7VgJCunIxbzOyk8MUCvfvVQykgLOA3Y7E8jzdYjl8fX7V1UFFjN1l6EmabttnB7O/DZJrpSg5VV0/bZr9IcWT68lL8OCDQqW2kT+nsZ/25xQPVudEO+hs0Y9D/XLP04TgvRjBXU8o3LjDIFwOn4Q84/pjQPNK+uhl74rvcLQ0sHMSgx7+gIC4otkhgs2afOsocter5XOzi0Gnhpo4Y/nnpTyIDU1zWNTHjWcTjINy7uFo0yywQcjgGUpQV602qtK/eCW5q0Penk+Yru0ZJ8BEkp9C5lyFOuEVHYLB+MDbByFRybmLaObwQi9ZT0iyIpeGefkGwIgLKAA3L9bqOynaGa5cQXm1ejHNBdEC+e9f2zns7tCm3dCF/7840l6rH2HAgIdhOPb0SrdDIAr7hJwcvwdI+1dKRAxNwJaDz7l9jK9V7D4DjGEDG5lXzR8YRJWyuFVZzWcdkxYTTdIWP4uQmtcoDiFCbh01R2Uryx9Nodlm5I+Gb/Qdkm1CtDnDHicQ/ra9jZVRNALFxO1k="
+                        },
+                        "tool_calls": [
+                          {
+                            "id": "1dlk5zl0",
+                            "name": "GCal_mcp_list-events",
+                            "args": {
+                              "calendarId": "9ce80392c9fffe11403df4e9729b4debe312f7501aedf6df4fe75cec23a08044@group.calendar.google.com",
+                              "id": "1dlk5zl0",
+                              "timeMin": "2026-07-31T00:00:00",
+                              "timeMax": "2026-07-31T23:59:59",
+                              "tool": "GCal_mcp_list-events",
+                              "dentist_id": "1"
+                            }
+                          }
+                        ],
+                        "signatures": [
+                          "",
+                          "EooICocIARFNMg8jxrS6YkwFtV/v4yPkdP07zr4TTjm3wWUFta66B8UhV6ty4gUOQSBlc7al42x12NDN5tn1NZwGWp/RrFA9ci37ie4/f/rESBv7zN2NgoUeAh3SwGFFV6v/zSzUb6X9356M8lQdxsBWKpTmqU6rURUIAfy9Tdr5wBXgrCmpe69h5Na+JwistUGxGsYJQLnCuzXqh+nIrXJxAcPogfr1RdCqvxAFUV/U4L3nUL59ywhhbcnoaRQBfqrc1wexQ2S93joND91+GApMSi6yew4evQfQ7sRFra42Tg/Q5Ion3n1+iCvp8QZ3ohOQ0esR6efUTZXW+iL5apNfwozPrKxJPotT+QQBJ163F+fAncvxq243gChztZzgHZLxNU3uw3WOFMY+gk+FQnb1ty0S7uis0hLX8ZkgV9RiGIsq4wCbGS5PocpxSj4wptVwvqZtD8cLClV+6n3ZF3I8o6l9q2+K7ZBK0a7XlM2DFg1XxShet1xGYnfm5deOLWMiAJ4wbi99UWzEL4qm2EHQbqqMIqfUgrmSc8MAc9J2upgwdWKxYw66MlKPjsSk7ahknA+xh3zlVZvpRMMlsk2tVSOezyuiWV4f765BIFBUoFp4aokVNMrrhRPvmepRqQOo4v7mLzkD/Fh9GjPuF/Z2PKHPPDtlUvscYD3v9VMVdCuR3Nsl2YKVPdY1qfrPDOCyG21xBwj+hXD9yjOzuhsDLQYgoUixWnUWvnkZnzOgQXAVWZjVTUpmO8U5g0iEg/XLUHKKivRKvFrMykraKRmp32B64ja6kJA/XY/sYMnoRZ5DUjJTAeVKO5bnznw22lJD1nqWE41hf7PhKXtIM/7VgJCunIxbzOyk8MUCvfvVQykgLOA3Y7E8jzdYjl8fX7V1UFFjN1l6EmabttnB7O/DZJrpSg5VV0/bZr9IcWT68lL8OCDQqW2kT+nsZ/25xQPVudEO+hs0Y9D/XLP04TgvRjBXU8o3LjDIFwOn4Q84/pjQPNK+uhl74rvcLQ0sHMSgx7+gIC4otkhgs2afOsocter5XOzi0Gnhpo4Y/nnpTyIDU1zWNTHjWcTjINy7uFo0yywQcjgGUpQV602qtK/eCW5q0Penk+Yru0ZJ8BEkp9C5lyFOuEVHYLB+MDbByFRybmLaObwQi9ZT0iyIpeGefkGwIgLKAA3L9bqOynaGa5cQXm1ejHNBdEC+e9f2zns7tCm3dCF/7840l6rH2HAgIdhOPb0SrdDIAr7hJwcvwdI+1dKRAxNwJaDz7l9jK9V7D4DjGEDG5lXzR8YRJWyuFVZzWcdkxYTTdIWP4uQmtcoDiFCbh01R2Uryx9Nodlm5I+Gb/Qdkm1CtDnDHicQ/ra9jZVRNALFxO1k="
+                        ]
+                      },
+                      "invalid_tool_calls": [],
+                      "response_metadata": {}
+                    }
+                  }
+                ],
+                "toolCallId": "1dlk5zl0",
+                "type": "tool_call"
+              },
+              "observation": "[{\"error\":\"MCP error -32600: Resource not found\"}]"
+            },
+            {
+              "action": {
+                "tool": "GCal_mcp_list-calendars",
+                "toolInput": {
+                  "dentist_id": "1",
+                  "tool": "GCal_mcp_list-calendars"
+                },
+                "log": "Calling GCal-mcp",
+                "messageLog": [
+                  {
+                    "lc": 1,
+                    "type": "constructor",
+                    "id": [
+                      "langchain_core",
+                      "messages",
+                      "AIMessage"
+                    ],
+                    "kwargs": {
+                      "content": [],
+                      "tool_calls": [
+                        {
+                          "id": "cieauzbl",
+                          "name": "GCal_mcp_list-calendars",
+                          "args": {
+                            "id": "cieauzbl",
+                            "dentist_id": "1",
+                            "tool": "GCal_mcp_list-calendars"
+                          },
+                          "type": "tool_call"
+                        }
+                      ],
+                      "additional_kwargs": {
+                        "__gemini_function_call_thought_signatures__": {
+                          "cieauzbl": "EqMBCqABARFNMg/iz8f2jYTiGmXEFPL6FUKUe/7qTLelFVQptf4r/G6Vsi8Iw3Pohh8pze5nsyYCV9YHcXLuPHwRxi9k8aVHFN3NmIKzByfZjrdgh0aCryOf3l5RdBchHCEAfaVTbZKbtKEPTatwUJ26IhK4B8IEN8u42yY99v5nk/TDvh3X5Ox/1Kx/+ZpRyX+foDuqWW9QpL8dgsbpIngJT9li1Q=="
+                        },
+                        "tool_calls": [
+                          {
+                            "id": "cieauzbl",
+                            "name": "GCal_mcp_list-calendars",
+                            "args": {
+                              "id": "cieauzbl",
+                              "dentist_id": "1",
+                              "tool": "GCal_mcp_list-calendars"
+                            }
+                          }
+                        ],
+                        "signatures": [
+                          "",
+                          "EqMBCqABARFNMg/iz8f2jYTiGmXEFPL6FUKUe/7qTLelFVQptf4r/G6Vsi8Iw3Pohh8pze5nsyYCV9YHcXLuPHwRxi9k8aVHFN3NmIKzByfZjrdgh0aCryOf3l5RdBchHCEAfaVTbZKbtKEPTatwUJ26IhK4B8IEN8u42yY99v5nk/TDvh3X5Ox/1Kx/+ZpRyX+foDuqWW9QpL8dgsbpIngJT9li1Q=="
+                        ]
+                      },
+                      "invalid_tool_calls": [],
+                      "response_metadata": {}
+                    }
+                  }
+                ],
+                "toolCallId": "cieauzbl",
+                "type": "tool_call"
+              },
+              "observation": "[{\"response\":[{\"type\":\"text\",\"text\":\"{\\\"calendars\\\":[{\\\"id\\\":\\\"kassialuanaescritora@gmail.com\\\",\\\"summary\\\":\\\"kassialuanaescritora@gmail.com\\\",\\\"timeZone\\\":\\\"America/Bahia\\\",\\\"colorId\\\":\\\"14\\\",\\\"backgroundColor\\\":\\\"#9fe1e7\\\",\\\"foregroundColor\\\":\\\"#000000\\\",\\\"selected\\\":true,\\\"accessRole\\\":\\\"owner\\\",\\\"defaultReminders\\\":[{\\\"method\\\":\\\"popup\\\",\\\"minutes\\\":30}],\\\"notificationSettings\\\":{\\\"notifications\\\":[{\\\"type\\\":\\\"eventCreation\\\",\\\"method\\\":\\\"email\\\"},{\\\"type\\\":\\\"eventChange\\\",\\\"method\\\":\\\"email\\\"},{\\\"type\\\":\\\"eventCancellation\\\",\\\"method\\\":\\\"email\\\"},{\\\"type\\\":\\\"eventResponse\\\",\\\"method\\\":\\\"email\\\"}]},\\\"primary\\\":true,\\\"conferenceProperties\\\":{\\\"allowedConferenceSolutionTypes\\\":[\\\"hangoutsMeet\\\"]}},{\\\"id\\\":\\\"pt.brazilian#holiday@group.v.calendar.google.com\\\",\\\"summary\\\":\\\"Feriados no Brasil\\\",\\\"description\\\":\\\"Feriados e datas comemorativas no Brasil\\\",\\\"timeZone\\\":\\\"America/Bahia\\\",\\\"colorId\\\":\\\"8\\\",\\\"backgroundColor\\\":\\\"#16a765\\\",\\\"foregroundColor\\\":\\\"#000000\\\",\\\"selected\\\":true,\\\"accessRole\\\":\\\"reader\\\",\\\"defaultReminders\\\":[],\\\"conferenceProperties\\\":{\\\"allowedConferenceSolutionTypes\\\":[\\\"hangoutsMeet\\\"]}},{\\\"id\\\":\\\"4b3a075fd3d0e2cf02196ba06e135085efc439149a50538b0486fbf817b1d38c@group.calendar.google.com\\\",\\\"summary\\\":\\\"Willian Duteste\\\",\\\"timeZone\\\":\\\"America/Bahia\\\",\\\"colorId\\\":\\\"20\\\",\\\"backgroundColor\\\":\\\"#cabdbf\\\",\\\"foregroundColor\\\":\\\"#000000\\\",\\\"selected\\\":true,\\\"accessRole\\\":\\\"owner\\\",\\\"defaultReminders\\\":[],\\\"conferenceProperties\\\":{\\\"allowedConferenceSolutionTypes\\\":[\\\"hangoutsMeet\\\"]}}],\\\"totalCount\\\":3}\"}]}]"
+            },
+            {
+              "action": {
+                "tool": "GCal_mcp_list-events",
+                "toolInput": {
+                  "timeMax": "2026-07-31T23:59:59",
+                  "tool": "GCal_mcp_list-events",
+                  "calendarId": "4b3a075fd3d0e2cf02196ba06e135085efc439149a50538b0486fbf817b1d38c@group.calendar.google.com",
+                  "timeMin": "2026-07-31T00:00:00",
+                  "dentist_id": "1"
+                },
+                "log": "Calling GCal-mcp",
+                "messageLog": [
+                  {
+                    "lc": 1,
+                    "type": "constructor",
+                    "id": [
+                      "langchain_core",
+                      "messages",
+                      "AIMessage"
+                    ],
+                    "kwargs": {
+                      "content": [],
+                      "tool_calls": [
+                        {
+                          "id": "79r22rat",
+                          "name": "GCal_mcp_list-events",
+                          "args": {
+                            "timeMax": "2026-07-31T23:59:59",
+                            "tool": "GCal_mcp_list-events",
+                            "calendarId": "4b3a075fd3d0e2cf02196ba06e135085efc439149a50538b0486fbf817b1d38c@group.calendar.google.com",
+                            "timeMin": "2026-07-31T00:00:00",
+                            "id": "79r22rat",
+                            "dentist_id": "1"
+                          },
+                          "type": "tool_call"
+                        }
+                      ],
+                      "additional_kwargs": {
+                        "__gemini_function_call_thought_signatures__": {
+                          "79r22rat": "EoACCv0BARFNMg8cudznBcY8Up7V/uTri/6pv/moknplF4QCbxsKB6kHiJR3uG+6g1zjxoiY9pX4cSze552K9/eLvVM87/QeASQKmLjoETQ+cuO000k2QvaoU9KxqgwxqcF5KOwpi2aT3MlORd9Q0XIQF+yYcCaC8/6PumL2/xOmJSI8xBTgsJVMuVpERlmL46uQNAsT0KJWtTgUIN45RV5t74XNozA1SJuvclhBMroJkETYyjz5LCfHOUxREh84c9i0l2dXsxF0Ld+S+Eyax+Wyzq5DZ1rtgnmuQhDf1EKHZ3z+rOgsAOBi5X/i/So+Q8wtWs1ccuAsqrIhcm55PpJ3qA=="
+                        },
+                        "tool_calls": [
+                          {
+                            "id": "79r22rat",
+                            "name": "GCal_mcp_list-events",
+                            "args": {
+                              "timeMax": "2026-07-31T23:59:59",
+                              "tool": "GCal_mcp_list-events",
+                              "calendarId": "4b3a075fd3d0e2cf02196ba06e135085efc439149a50538b0486fbf817b1d38c@group.calendar.google.com",
+                              "timeMin": "2026-07-31T00:00:00",
+                              "id": "79r22rat",
+                              "dentist_id": "1"
+                            }
+                          }
+                        ],
+                        "signatures": [
+                          "",
+                          "EoACCv0BARFNMg8cudznBcY8Up7V/uTri/6pv/moknplF4QCbxsKB6kHiJR3uG+6g1zjxoiY9pX4cSze552K9/eLvVM87/QeASQKmLjoETQ+cuO000k2QvaoU9KxqgwxqcF5KOwpi2aT3MlORd9Q0XIQF+yYcCaC8/6PumL2/xOmJSI8xBTgsJVMuVpERlmL46uQNAsT0KJWtTgUIN45RV5t74XNozA1SJuvclhBMroJkETYyjz5LCfHOUxREh84c9i0l2dXsxF0Ld+S+Eyax+Wyzq5DZ1rtgnmuQhDf1EKHZ3z+rOgsAOBi5X/i/So+Q8wtWs1ccuAsqrIhcm55PpJ3qA=="
+                        ]
+                      },
+                      "invalid_tool_calls": [],
+                      "response_metadata": {}
+                    }
+                  }
+                ],
+                "toolCallId": "79r22rat",
+                "type": "tool_call"
+              },
+              "observation": "[{\"response\":[{\"type\":\"text\",\"text\":\"{\\\"events\\\":[],\\\"totalCount\\\":0}\"}]}]"
+            }
+          ],
+          "itemIndex": 0,
+          "iterationCount": 5
+        }
+      },
+      "tracing": {
+        "ai.agent.version": "v3",
+        "ai.agent.streaming.enabled": true,
+        "ai.agent.items.total": 1,
+        "ai.agent.items.failed": 0,
+        "ai.agent.tool_calls.requested": 0,
+        "ai.agent.tool_calls.completed": 3,
+        "ai.agent.iteration.count": 0,
+        "ai.agent.memory.loads": 0,
+        "ai.agent.memory.saves": 0,
+        "ai.agent.execution.succeeded": false,
+        "ai.agent.failure.type": "NodeOperationError"
+      }
+    },
+    "executionStatus": "error",
+    "error": {
+      "level": "warning",
+      "shouldReport": true,
+      "tags": {},
+      "timestamp": 1785416057952,
+      "context": {},
+      "functionality": "regular",
+      "name": "NodeOperationError",
+      "node": {
+        "parameters": {
+          "aiAgentStarterCallout": "",
+          "promptType": "define",
+          "text": "={{\n\"PATIENT CONTEXT: Name: \" + ($('Find Patient').first().json.Name || \"o senhor/a senhora\") + \" | Notes: \" + ($('Find Patient').first().json.Notes || \"Sem histórico.\") + \"\\\\n\\\\n\" +\n\"USER MESSAGE: \" + $json.fullUserQuery\n}}",
+          "hasOutputParser": false,
+          "needsFallback": false,
+          "options": {
+            "systemMessage": "==== 📂 CONVERSATION HISTORY (FOR CONTEXT) ===\n{{ $('Format Chat Context').first().json.chat_history_context }}\n\n=== ⚙️ SYSTEM IDENTITY & TONE ===\n{{ $('Dynamic Global Config').first().json.persona_core }}\n\n=== ✍️ TEXT CHANNEL RULES ===\n{{ $('Dynamic Global Config').first().json.channel_specific_rules }}\n\n=== ✉️ GREETING STATUS ===\n{{ \n  $('Format Chat Context').first().json.should_greet ? \n  \"REQUIRED: Start with the greeting defined in GREETING PROTOCOL. Patient Name: \" + ($json.Name || \"Unknown\") : \n  \"FORBIDDEN: Patient already greeted today. Start your answer IMMEDIATELY without salutations.\" \n}}\n\n=== 📅 CLINIC KNOWLEDGE & LOGIC ===\n{{ $('Dynamic Global Config').first().json.clinic_data }}\n\n{{ $('Dynamic Global Config').first().json.scheduling_logic_core }}\n\n=== 🕒 CURRENT TIME & TIMELINE RULES ===\n{{ $('Format Chat Context').first().json.current_time }}\n\n{{ $('Dynamic Global Config').first().json.timing_intelligence }}\n",
+            "maxIterations": 5
+          }
+        },
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "typeVersion": 3,
+        "position": [
+          3584,
+          320
+        ],
+        "id": "ada36dfa-30b1-4b2a-a4d5-fd0e21853350",
+        "name": "Text AI Agent",
+        "retryOnFail": true,
+        "waitBetweenTries": 5000,
+        "alwaysOutputData": false
+      },
+      "messages": [],
+      "message": "Max iterations (5) reached. The agent could not complete the task within the allowed number of iterations.",
+      "stack": "NodeOperationError: Max iterations (5) reached. The agent could not complete the task within the allowed number of iterations.\n    at checkMaxIterations (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/@n8n+n8n-nodes-langchain@file+packages+@n8n+nodes-langchain_1fd6a98e38a49b083c6a4caa89455124/node_modules/@n8n/n8n-nodes-langchain/nodes/agents/Agent/agents/ToolsAgent/V3/helpers/checkMaxIterations.ts:38:9)\n    at /usr/local/lib/node_modules/n8n/node_modules/.pnpm/@n8n+n8n-nodes-langchain@file+packages+@n8n+nodes-langchain_1fd6a98e38a49b083c6a4caa89455124/node_modules/@n8n/n8n-nodes-langchain/nodes/agents/Agent/agents/ToolsAgent/V3/helpers/executeBatch.ts:81:21\n    at Array.map (<anonymous>)\n    at executeBatch (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/@n8n+n8n-nodes-langchain@file+packages+@n8n+nodes-langchain_1fd6a98e38a49b083c6a4caa89455124/node_modules/@n8n/n8n-nodes-langchain/nodes/agents/Agent/agents/ToolsAgent/V3/helpers/executeBatch.ts:78:30)\n    at ExecuteContext.toolsAgentExecute (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/@n8n+n8n-nodes-langchain@file+packages+@n8n+nodes-langchain_1fd6a98e38a49b083c6a4caa89455124/node_modules/@n8n/n8n-nodes-langchain/nodes/agents/Agent/agents/ToolsAgent/V3/execute.ts:93:26)\n    at ExecuteContext.execute (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/@n8n+n8n-nodes-langchain@file+packages+@n8n+nodes-langchain_1fd6a98e38a49b083c6a4caa89455124/node_modules/@n8n/n8n-nodes-langchain/nodes/agents/Agent/V3/AgentV3.node.ts:155:10)\n    at WorkflowExecute.executeNode (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/n8n-core@file+packages+core_@opentelemetry+api@1.9.0_@opentelemetry+exporter-trace-otlp_56f5a5be5f9a76dfbcdc404d6ec4dea5/node_modules/n8n-core/src/execution-engine/workflow-execute.ts:1081:8)\n    at WorkflowExecute.runNode (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/n8n-core@file+packages+core_@opentelemetry+api@1.9.0_@opentelemetry+exporter-trace-otlp_56f5a5be5f9a76dfbcdc404d6ec4dea5/node_modules/n8n-core/src/execution-engine/workflow-execute.ts:1381:11)\n    at /usr/local/lib/node_modules/n8n/node_modules/.pnpm/n8n-core@file+packages+core_@opentelemetry+api@1.9.0_@opentelemetry+exporter-trace-otlp_56f5a5be5f9a76dfbcdc404d6ec4dea5/node_modules/n8n-core/src/execution-engine/workflow-execute.ts:1854:27\n    at /usr/local/lib/node_modules/n8n/node_modules/.pnpm/n8n-core@file+packages+core_@opentelemetry+api@1.9.0_@opentelemetry+exporter-trace-otlp_56f5a5be5f9a76dfbcdc404d6ec4dea5/node_modules/n8n-core/src/execution-engine/workflow-execute.ts:2546:11"
+    }
+  }
+]

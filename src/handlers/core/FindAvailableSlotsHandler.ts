@@ -9,7 +9,7 @@ interface FindAvailableSlotsArgs {
   treatment_id?: number;
   duration_minutes?: number;
   buffer_minutes?: number;
-  search_window_hours?: number;
+  search_days?: number;
 }
 
 export class FindAvailableSlotsHandler extends BaseToolHandler {
@@ -42,7 +42,7 @@ export class FindAvailableSlotsHandler extends BaseToolHandler {
     }
 
     async runTool(args: FindAvailableSlotsArgs): Promise<CallToolResult> {
-        const { target_time, dentist_id, treatment_id, duration_minutes, buffer_minutes = 0, search_window_hours = 2 } = args;
+        const { target_time, dentist_id, treatment_id, duration_minutes, buffer_minutes = 0, search_days = 30 } = args;
 
         const baseUrl = (process.env.BASEROW_URL || 'https://api.baserow.io').replace(/\/$/, '');
         const tableId = process.env.BASEROW_TABLE_ID;
@@ -105,9 +105,9 @@ export class FindAvailableSlotsHandler extends BaseToolHandler {
             throw new McpError(ErrorCode.InvalidParams, `Invalid target_time format`);
         }
 
-        // Generate the time window boundaries
-        const windowStart = new Date(targetDate.getTime() - search_window_hours * 60 * 60 * 1000);
-        const windowEnd = new Date(targetDate.getTime() + search_window_hours * 60 * 60 * 1000);
+        // Generate the time window boundaries (search strictly forward)
+        const windowStart = new Date(targetDate.getTime());
+        const windowEnd = new Date(targetDate.getTime() + search_days * 24 * 60 * 60 * 1000);
 
         const client = await this.getClient();
         const calendar = this.getCalendar(client);
@@ -206,12 +206,16 @@ export class FindAvailableSlotsHandler extends BaseToolHandler {
                     booking_end: bookingEnd.toISOString(),
                     display_text: displayText
                 });
+
+                if (slots.length >= 2) {
+                    break;
+                }
             }
 
             currentTimeMs += slotIncrementMs;
         }
 
-        const finalSlots = slots.slice(0, 5); // top 5 matches is usually enough
+        const finalSlots = slots; // already capped at 2 by the loop break
 
         return createStructuredResponse({
             status: "success",
