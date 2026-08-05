@@ -1,0 +1,225 @@
+import { CallToolResult, ErrorCode, McpError } from "@modelcontextprotocol/sdk/types.js";
+import { BaseToolHandler } from "./BaseToolHandler.js";
+import { createStructuredResponse } from "../../utils/response-builder.js";
+import { calendar_v3 } from "googleapis";
+
+interface FindAvailableSlotsArgs {
+  target_time: string;
+  dentist_id: number;
+  treatment_id?: number;
+  duration_minutes?: number;
+  buffer_minutes?: number;
+  search_window_hours?: number;
+}
+
+export class FindAvailableSlotsHandler extends BaseToolHandler {
+    
+    private async fetchFromBaserow(url: string) {
+        const apiToken = process.env.BASEROW_DATABASE_TOKEN;
+        if (!apiToken) throw new Error('BASEROW_DATABASE_TOKEN must be set');
+        
+        const response = await fetch(url, {
+            method: 'GET',
+            headers: {
+                'Authorization': `Token ${apiToken}`,
+                'Content-Type': 'application/json'
+            }
+        });
+        if (!response.ok) {
+            throw new Error(`Baserow API error: ${response.status} ${response.statusText}`);
+        }
+        return await response.json();
+    }
+
+    private getLocalTimeInTimezone(date: Date, timeZone: string): string {
+        const options: Intl.DateTimeFormatOptions = {
+            timeZone,
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false
+        };
+        return new Intl.DateTimeFormat('sv-SE', options).format(date);
+    }
+
+    async runTool(args: FindAvailableSlotsArgs): Promise<CallToolResult> {
+        const { target_time, dentist_id, treatment_id, duration_minutes, buffer_minutes = 0, search_window_hours = 2 } = args;
+
+        const baseUrl = (process.env.BASEROW_URL || 'https://api.baserow.io').replace(/\/$/, '');
+        const tableId = process.env.BASEROW_TABLE_ID;
+        if (!tableId) throw new Error('BASEROW_TABLE_ID must be set');
+
+        // 1. Fetch Dentist (Table 759)
+        const dentistUrl = `${baseUrl}/api/database/rows/table/759/${dentist_id}/?user_field_names=true`;
+        let dentistData;
+        try {
+            dentistData = await this.fetchFromBaserow(dentistUrl) as any;
+        } catch (e: any) {
+            throw new McpError(ErrorCode.InvalidParams, `Dentist not found: ${e.message}`);
+        }
+
+        const clinicLink = dentistData['Clinic'];
+        if (!clinicLink || clinicLink.length === 0) {
+            throw new McpError(ErrorCode.InvalidParams, `Dentist does not have an associated Clinic`);
+        }
+        const clinicId = clinicLink[0].id;
+
+        // 2. Fetch Clinic (Table 754)
+        const clinicUrl = `${baseUrl}/api/database/rows/table/754/${clinicId}/?user_field_names=true`;
+        const clinicData = await this.fetchFromBaserow(clinicUrl) as any;
+
+        // The exact Google Calendar ID to check
+        let calendarIdToCheck = dentistData['GCal-mcp_Calendar_ID'] || dentistData['Calendar_ID'];
+        if (!calendarIdToCheck) {
+            calendarIdToCheck = clinicData['Default_Calendar_ID'];
+            if (!calendarIdToCheck) {
+                throw new McpError(ErrorCode.InvalidParams, `No Calendar ID found for Dentist or Clinic`);
+            }
+        }
+
+        const openingTime = clinicData['Opening_Time']; // e.g. "09:00:00"
+        const closingTime = clinicData['Closing_Time']; // e.g. "18:00:00"
+        let slotDuration = clinicData['Slot_Duration'] ? parseInt(clinicData['Slot_Duration'], 10) : 30;
+        const timeZoneObj = clinicData['Timezone'];
+        const timeZone = timeZoneObj?.value || 'America/Sao_Paulo';
+
+        // 3. Fetch Treatment if provided (Table 755)
+        let overrideDuration = null;
+        if (treatment_id) {
+            const treatmentUrl = `${baseUrl}/api/database/rows/table/755/${treatment_id}/?user_field_names=true`;
+            try {
+                const treatmentData = await this.fetchFromBaserow(treatmentUrl) as any;
+                if (treatmentData['Override_Duration']) {
+                    overrideDuration = parseInt(treatmentData['Override_Duration'], 10);
+                }
+            } catch (e) {
+                // Ignore treatment fetch error and fallback
+            }
+        }
+
+        // Final calculated duration
+        const duration = duration_minutes ?? overrideDuration ?? slotDuration;
+        
+        // Setup Search Windows
+        const targetDate = new Date(target_time);
+        if (isNaN(targetDate.getTime())) {
+            throw new McpError(ErrorCode.InvalidParams, `Invalid target_time format`);
+        }
+
+        // Generate the time window boundaries
+        const windowStart = new Date(targetDate.getTime() - search_window_hours * 60 * 60 * 1000);
+        const windowEnd = new Date(targetDate.getTime() + search_window_hours * 60 * 60 * 1000);
+
+        const client = await this.getClient();
+        const calendar = this.getCalendar(client);
+
+        // Fetch freebusy
+        const fbResponse = await calendar.freebusy.query({
+            requestBody: {
+                timeMin: windowStart.toISOString(),
+                timeMax: windowEnd.toISOString(),
+                timeZone: timeZone,
+                items: [{ id: calendarIdToCheck }]
+            }
+        });
+
+        const calendars = fbResponse.data.calendars;
+        const busyBlocks = calendars && calendars[calendarIdToCheck] ? (calendars[calendarIdToCheck].busy || []) : [];
+
+        // Convert busy blocks to easily comparible timestamps
+        const busyRanges = busyBlocks.map(b => ({
+            start: new Date(b.start!).getTime(),
+            end: new Date(b.end!).getTime()
+        }));
+
+        // Parse Opening and Closing Time to HH:mm string format for easy string comparison
+        const parseHHmm = (t: string) => t ? t.substring(0, 5) : null;
+        const openStr = parseHHmm(openingTime) || "08:00";
+        const closeStr = parseHHmm(closingTime) || "18:00";
+
+        // Generate possible slots
+        const slotIncrementMs = 15 * 60 * 1000;
+        const slots = [];
+        
+        const nowMs = Date.now();
+        const totalNeededMs = (duration + buffer_minutes) * 60 * 1000;
+
+        let currentTimeMs = windowStart.getTime();
+        // Round to nearest 15 mins for neatness
+        currentTimeMs = Math.ceil(currentTimeMs / slotIncrementMs) * slotIncrementMs;
+
+        while (currentTimeMs + totalNeededMs <= windowEnd.getTime()) {
+            const slotStart = new Date(currentTimeMs);
+            const slotEnd = new Date(currentTimeMs + duration * 60 * 1000); // the event end
+            const slotEndWithBuffer = new Date(currentTimeMs + totalNeededMs);
+
+            // 1. Must be in the future
+            if (currentTimeMs <= nowMs) {
+                currentTimeMs += slotIncrementMs;
+                continue;
+            }
+
+            // 2. Must be completely within working hours
+            const startHHmm = this.getLocalTimeInTimezone(slotStart, timeZone);
+            const endHHmm = this.getLocalTimeInTimezone(slotEndWithBuffer, timeZone); // ensure buffer also finishes before close
+            
+            // To prevent overnight overlaps, check if slot falls onto the next day, etc.
+            // By comparing HH:mm, if endHHmm < startHHmm, it definitely crossed midnight.
+            if (endHHmm < startHHmm || startHHmm < openStr || endHHmm > closeStr) {
+                currentTimeMs += slotIncrementMs;
+                continue;
+            }
+
+            // 3. Must not overlap with busy blocks
+            let hasConflict = false;
+            for (const busy of busyRanges) {
+                const maxStart = Math.max(currentTimeMs, busy.start);
+                const minEnd = Math.min(slotEndWithBuffer.getTime(), busy.end);
+                
+                if (maxStart < minEnd) {
+                    hasConflict = true;
+                    break;
+                }
+            }
+
+            if (!hasConflict) {
+                // Booking end time is deducted by 1 minute
+                const bookingEnd = new Date(slotEnd.getTime() - 60 * 1000);
+                
+                const formatter = new Intl.DateTimeFormat('en-US', {
+                    timeZone,
+                    weekday: 'long',
+                    month: 'short',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    hour12: false
+                });
+                
+                // Format display text strictly without timezone to prevent LLM confusion
+                let displayText = formatter.format(slotStart);
+                // "Monday, Aug 5, 14:00" format in en-US. We remove any commas.
+                displayText = displayText.replace(/,/g, '');
+
+                slots.push({
+                    start: slotStart.toISOString(),
+                    end: slotEnd.toISOString(),
+                    booking_end: bookingEnd.toISOString(),
+                    display_text: displayText
+                });
+            }
+
+            currentTimeMs += slotIncrementMs;
+        }
+
+        const finalSlots = slots.slice(0, 5); // top 5 matches is usually enough
+
+        return createStructuredResponse({
+            status: "success",
+            calendar_id: calendarIdToCheck,
+            timezone: timeZone,
+            duration_used: duration,
+            slots_found: finalSlots.length,
+            available_slots: finalSlots
+        });
+    }
+}

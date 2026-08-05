@@ -18,6 +18,7 @@ import { DeleteEventHandler } from "../handlers/core/DeleteEventHandler.js";
 import { FreeBusyEventHandler } from "../handlers/core/FreeBusyEventHandler.js";
 import { GetCurrentTimeHandler } from "../handlers/core/GetCurrentTimeHandler.js";
 import { RespondToEventHandler } from "../handlers/core/RespondToEventHandler.js";
+import { FindAvailableSlotsHandler } from "../handlers/core/FindAvailableSlotsHandler.js";
 
 // ============================================================================
 // SHARED VALIDATION PATTERNS
@@ -734,7 +735,16 @@ export const ToolSchemas = {
       message: "originalStartTime is required when modificationScope is 'thisEventOnly'",
       path: ["originalStartTime"]
     }
-  )
+  ),
+
+  'find-available-slots': z.object({
+    dentist_id: z.number().describe("The exact database row ID of the dentist"),
+    target_time: z.string().refine(isValidIsoDateTime, "Must be ISO 8601 format: '2026-01-01T00:00:00Z'").describe("The target time for the appointment"),
+    treatment_id: z.number().optional().describe("Optional treatment ID from Baserow"),
+    duration_minutes: z.number().optional().describe("Manual override for appointment length in minutes"),
+    buffer_minutes: z.number().optional().describe("Gap to leave between appointments in minutes (default 0)"),
+    search_window_hours: z.number().optional().describe("How many hours before/after the target_time to search (default 2)")
+  })
 } as const;
 
 // Generate TypeScript types from schemas
@@ -755,6 +765,7 @@ export type DeleteEventInput = ToolInputs['delete-event'];
 export type GetFreeBusyInput = ToolInputs['get-freebusy'];
 export type GetCurrentTimeInput = ToolInputs['get-current-time'];
 export type RespondToEventInput = ToolInputs['respond-to-event'];
+export type FindAvailableSlotsInput = ToolInputs['find-available-slots'];
 
 interface ToolDefinition {
   name: keyof typeof ToolSchemas;
@@ -908,6 +919,14 @@ export class ToolRegistry {
       annotations: WRITE_NON_DESTRUCTIVE_IDEMPOTENT_ANNOTATIONS,
       schema: ToolSchemas['respond-to-event'],
       handler: RespondToEventHandler
+    },
+    {
+      name: "find-available-slots",
+      title: "Find Available Slots",
+      description: "Find available appointment slots for a given dentist and time.",
+      annotations: READ_ONLY_ANNOTATIONS,
+      schema: ToolSchemas['find-available-slots'],
+      handler: FindAvailableSlotsHandler
     }
   ];
 
