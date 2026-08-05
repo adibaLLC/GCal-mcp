@@ -105,9 +105,13 @@ export class FindAvailableSlotsHandler extends BaseToolHandler {
             throw new McpError(ErrorCode.InvalidParams, `Invalid target_time format`);
         }
 
-        // Generate the time window boundaries (search strictly forward)
-        const windowStart = new Date(targetDate.getTime());
-        const windowEnd = new Date(targetDate.getTime() + search_days * 24 * 60 * 60 * 1000);
+        // PONYTAIL: Start scanning from the beginning of the requested day to avoid missing earlier slots,
+        // but never scan in the past (clamp to Date.now()).
+        const startOfTargetDay = new Date(targetDate);
+        startOfTargetDay.setHours(0, 0, 0, 0);
+        const now = new Date();
+        const windowStart = new Date(Math.max(startOfTargetDay.getTime(), now.getTime()));
+        const windowEnd = new Date(windowStart.getTime() + search_days * 24 * 60 * 60 * 1000);
 
         const client = await this.getClient();
         const calendar = this.getCalendar(client);
