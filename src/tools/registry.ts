@@ -738,7 +738,7 @@ export const ToolSchemas = {
   ),
 
   'find-available-slots': z.object({
-    dentist_id: z.number().describe("The exact database row ID of the dentist"),
+    dentist_id: z.string().describe("The exact database row ID of the dentist"),
     target_time: z.string().refine(isValidIsoDateTime, "Must be ISO 8601 format: '2026-01-01T00:00:00Z'").describe("The target time for the appointment"),
     treatment_id: z.number().optional().describe("Optional treatment ID from Baserow"),
     duration_minutes: z.number().optional().describe("Manual override for appointment length in minutes"),
