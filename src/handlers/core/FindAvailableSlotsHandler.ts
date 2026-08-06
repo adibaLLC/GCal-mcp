@@ -151,6 +151,8 @@ export class FindAvailableSlotsHandler extends BaseToolHandler {
         // Round to nearest 15 mins for neatness
         currentTimeMs = Math.ceil(currentTimeMs / slotIncrementMs) * slotIncrementMs;
 
+        const availableDays = new Set<string>();
+
         while (currentTimeMs + totalNeededMs <= windowEnd.getTime()) {
             const slotStart = new Date(currentTimeMs);
             const slotEnd = new Date(currentTimeMs + duration * 60 * 1000); // the event end
@@ -204,22 +206,26 @@ export class FindAvailableSlotsHandler extends BaseToolHandler {
                 // "Monday, Aug 5, 14:00" format in en-US. We remove any commas.
                 displayText = displayText.replace(/,/g, '');
 
+                const dayStr = slotStart.toISOString().split('T')[0];
+                if (!availableDays.has(dayStr)) {
+                    if (availableDays.size >= 2) {
+                        break; // Stop if we're about to add a 3rd day of availability
+                    }
+                    availableDays.add(dayStr);
+                }
+
                 slots.push({
                     start: slotStart.toISOString(),
                     end: slotEnd.toISOString(),
                     booking_end: bookingEnd.toISOString(),
                     display_text: displayText
                 });
-
-                if (slots.length >= 2) {
-                    break;
-                }
             }
 
             currentTimeMs += slotIncrementMs;
         }
 
-        const finalSlots = slots; // already capped at 2 by the loop break
+        const finalSlots = slots; // already capped at 2 days by the loop break
 
         return createStructuredResponse({
             status: "success",
