@@ -8,6 +8,7 @@ import { fileURLToPath } from "url";
 import { ToolRegistry } from './tools/registry.js';
 import { HttpTransportHandler, HttpTransportConfig } from './transports/http.js';
 import { ServerConfig } from './config/TransportConfig.js';
+import { BaserowProfile, resolveBaserowProfile } from './context.js';
 
 const __server_dirname = dirname(fileURLToPath(import.meta.url));
 const SERVER_VERSION = JSON.parse(readFileSync(join(__server_dirname, '..', 'package.json'), 'utf-8')).version;
@@ -21,12 +22,17 @@ export class GoogleCalendarMcpServer {
     this.server = this.createMcpServer();
   }
 
-  public createMcpServer(): McpServer {
+  public createMcpServer(profileName?: string): McpServer {
+    const profile = resolveBaserowProfile(profileName);
     const server = new McpServer({
       name: "google-calendar",
       version: SERVER_VERSION
     });
-    ToolRegistry.registerAll(server, this.executeWithHandler.bind(this), this.config);
+    ToolRegistry.registerAll(
+      server,
+      (handler: any, args: any) => this.executeWithHandler(handler, args, profile),
+      this.config
+    );
     this.sanitizeToolSchemas(server);
     return server;
   }
@@ -80,14 +86,15 @@ export class GoogleCalendarMcpServer {
     }
   }
 
-  private async executeWithHandler(handler: any, args: any): Promise<{ content: Array<{ type: "text"; text: string }> }> {
+  private async executeWithHandler(handler: any, args: any, profile?: BaserowProfile): Promise<{ content: Array<{ type: "text"; text: string }> }> {
     if (!args || typeof args.dentist_id !== 'string') {
       throw new Error("Missing required parameter: dentist_id");
     }
 
     const { authContext } = await import('./context.js');
+    const activeProfile = profile ?? resolveBaserowProfile('dent');
 
-    return await authContext.run({ rowId: args.dentist_id, timezone: 'UTC' }, async () => {
+    return await authContext.run({ rowId: args.dentist_id, timezone: 'UTC', profile: activeProfile }, async () => {
       return await handler.runTool(args);
     });
   }
@@ -97,7 +104,7 @@ export class GoogleCalendarMcpServer {
       port: process.env.PORT ? parseInt(process.env.PORT, 10) : 3000,
       host: '0.0.0.0'
     };
-    const httpHandler = new HttpTransportHandler(() => this.createMcpServer(), httpConfig);
+    const httpHandler = new HttpTransportHandler((profile) => this.createMcpServer(profile), httpConfig);
     await httpHandler.connect();
   }
 

@@ -2,6 +2,7 @@ import { CallToolResult, ErrorCode, McpError } from "@modelcontextprotocol/sdk/t
 import { BaseToolHandler } from "./BaseToolHandler.js";
 import { createStructuredResponse } from "../../utils/response-builder.js";
 import { calendar_v3 } from "googleapis";
+import { authContext, resolveBaserowProfile } from "../../context.js";
 
 interface FindAvailableSlotsArgs {
   target_time: string;
@@ -14,8 +15,7 @@ interface FindAvailableSlotsArgs {
 
 export class FindAvailableSlotsHandler extends BaseToolHandler {
     
-    private async fetchFromBaserow(url: string) {
-        const apiToken = process.env.BASEROW_DATABASE_TOKEN;
+    private async fetchFromBaserow(url: string, apiToken: string) {
         if (!apiToken) throw new Error('BASEROW_DATABASE_TOKEN must be set');
         
         const response = await fetch(url, {
@@ -45,54 +45,55 @@ export class FindAvailableSlotsHandler extends BaseToolHandler {
         const { target_time, dentist_id, treatment_id, duration_minutes, buffer_minutes = 0, search_days = 30 } = args;
 
         const baseUrl = (process.env.BASEROW_URL || 'https://api.baserow.io').replace(/\/$/, '');
-        const tableId = process.env.BASEROW_TABLE_ID;
-        if (!tableId) throw new Error('BASEROW_TABLE_ID must be set');
+        const profile = authContext.getStore()?.profile ?? resolveBaserowProfile('dent');
+        const apiToken = profile.baserowToken;
 
-        // 1. Fetch Dentist (Table 759)
-        const dentistUrl = `${baseUrl}/api/database/rows/table/759/${dentist_id}/?user_field_names=true`;
-        let dentistData;
+        // 1. Fetch Calendar / Dentist row
+        const rowUrl = `${baseUrl}/api/database/rows/table/${profile.tableId}/${dentist_id}/?user_field_names=true`;
+        let rowData;
         try {
-            dentistData = await this.fetchFromBaserow(dentistUrl) as any;
+            rowData = await this.fetchFromBaserow(rowUrl, apiToken) as any;
         } catch (e: any) {
-            throw new McpError(ErrorCode.InvalidParams, `Dentist not found: ${e.message}`);
+            throw new McpError(ErrorCode.InvalidParams, `Calendar/Dentist not found: ${e.message}`);
         }
 
-        const clinicLink = dentistData['Clinic'];
-        if (!clinicLink || clinicLink.length === 0) {
-            throw new McpError(ErrorCode.InvalidParams, `Dentist does not have an associated Clinic`);
+        const parentLink = rowData[profile.parentLinkField];
+        if (!parentLink || parentLink.length === 0) {
+            throw new McpError(ErrorCode.InvalidParams, `Row does not have an associated ${profile.parentLinkField}`);
         }
-        const clinicId = clinicLink[0].id;
+        const parentId = parentLink[0].id;
 
-        // 2. Fetch Clinic (Table 754)
-        const clinicUrl = `${baseUrl}/api/database/rows/table/754/${clinicId}/?user_field_names=true`;
-        const clinicData = await this.fetchFromBaserow(clinicUrl) as any;
+        // 2. Fetch Parent (Clinic 754 or Tenant 883)
+        const parentUrl = `${baseUrl}/api/database/rows/table/${profile.parentTableId}/${parentId}/?user_field_names=true`;
+        const parentData = await this.fetchFromBaserow(parentUrl, apiToken) as any;
 
         // The exact Google Calendar ID to check
-        let calendarIdToCheck = dentistData['GCal-mcp_Calendar_ID'] || dentistData['Calendar_ID'];
+        let calendarIdToCheck = rowData['GCal-mcp_Calendar_ID'] || rowData['Calendar_ID'];
         if (!calendarIdToCheck) {
-            calendarIdToCheck = clinicData['Default_Calendar_ID'];
+            calendarIdToCheck = parentData['Default_Calendar_ID'];
             if (!calendarIdToCheck) {
-                throw new McpError(ErrorCode.InvalidParams, `No Calendar ID found for Dentist or Clinic`);
+                throw new McpError(ErrorCode.InvalidParams, `No Calendar ID found for ${profile.parentLinkField} or row`);
             }
         }
 
-        const openingTime = clinicData['Opening_Time']; // e.g. "09:00:00"
-        const closingTime = clinicData['Closing_Time']; // e.g. "18:00:00"
-        let slotDuration = clinicData['Slot_Duration'] ? parseInt(clinicData['Slot_Duration'], 10) : 30;
-        const timeZoneObj = clinicData['Timezone'];
-        const timeZone = timeZoneObj?.value || 'America/Sao_Paulo';
+        const openingTime = rowData['Opening_Time'] || parentData['Opening_Time']; // e.g. "09:00:00"
+        const closingTime = rowData['Closing_Time'] || parentData['Closing_Time']; // e.g. "18:00:00"
+        const rawSlotDuration = rowData['Slot_Duration'] ?? parentData['Slot_Duration'];
+        let slotDuration = rawSlotDuration ? parseInt(rawSlotDuration, 10) : 30;
+        const timeZoneObj = parentData['Timezone'];
+        const timeZone = timeZoneObj?.value || (typeof timeZoneObj === 'string' ? timeZoneObj : '') || 'America/Sao_Paulo';
 
-        // 3. Fetch Treatment if provided (Table 755)
+        // 3. Fetch Service / Treatment if provided
         let overrideDuration = null;
         if (treatment_id) {
-            const treatmentUrl = `${baseUrl}/api/database/rows/table/755/${treatment_id}/?user_field_names=true`;
+            const serviceUrl = `${baseUrl}/api/database/rows/table/${profile.servicesTableId}/${treatment_id}/?user_field_names=true`;
             try {
-                const treatmentData = await this.fetchFromBaserow(treatmentUrl) as any;
-                if (treatmentData['Override_Duration']) {
-                    overrideDuration = parseInt(treatmentData['Override_Duration'], 10);
+                const serviceData = await this.fetchFromBaserow(serviceUrl, apiToken) as any;
+                if (serviceData['Override_Duration']) {
+                    overrideDuration = parseInt(serviceData['Override_Duration'], 10);
                 }
             } catch (e) {
-                // Ignore treatment fetch error and fallback
+                // Ignore service fetch error and fallback
             }
         }
 

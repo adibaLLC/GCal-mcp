@@ -11,10 +11,10 @@ export interface HttpTransportConfig {
 }
 
 export class HttpTransportHandler {
-  private createServer: () => McpServer;
+  private createServer: (profile?: string) => McpServer;
   private config: HttpTransportConfig;
 
-  constructor(createServer: () => McpServer, config: HttpTransportConfig = {}) {
+  constructor(createServer: (profile?: string) => McpServer, config: HttpTransportConfig = {}) {
     this.createServer = createServer;
     this.config = config;
   }
@@ -57,8 +57,9 @@ export class HttpTransportHandler {
         const url = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
 
         if (req.method === 'GET' && url.pathname === '/sse') {
-          logger.info('New SSE connection established');
-          const mcpServer = this.createServer();
+          const profile = url.searchParams.get('profile') || undefined;
+          logger.info({ profile: profile || 'dent' }, 'New SSE connection established');
+          const mcpServer = this.createServer(profile);
           const transport = new SSEServerTransport('/messages', res);
           await mcpServer.connect(transport);
           

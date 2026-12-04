@@ -1,4 +1,5 @@
 import { decryptToken } from './crypto.js';
+import { authContext, resolveBaserowProfile } from '../context.js';
 
 export interface BaserowCredentials {
   client_id: string;
@@ -14,8 +15,9 @@ export interface BaserowCredentials {
  */
 export async function fetchBaserowToken(rowId: string): Promise<BaserowCredentials> {
   const baseUrl = process.env.BASEROW_URL || 'https://api.baserow.io';
-  const apiToken = process.env.BASEROW_DATABASE_TOKEN;
-  const tableId = process.env.BASEROW_TABLE_ID;
+  const profile = authContext.getStore()?.profile ?? resolveBaserowProfile('dent');
+  const apiToken = profile.baserowToken;
+  const tableId = profile.tableId;
 
   if (!apiToken) {
     throw new Error('BASEROW_DATABASE_TOKEN must be set');
@@ -38,7 +40,7 @@ export async function fetchBaserowToken(rowId: string): Promise<BaserowCredentia
 
   if (!response.ok) {
     if (response.status === 404) {
-      throw new Error(`DATABASE_ERROR: Dentist ID ${rowId} not found in Table 759.`);
+      throw new Error(`DATABASE_ERROR: Row ID ${rowId} not found in Table ${tableId}.`);
     }
     throw new Error(`DATABASE_ERROR: Baserow API returned status ${response.status}`);
   }
@@ -58,7 +60,12 @@ export async function fetchBaserowToken(rowId: string): Promise<BaserowCredentia
 
   const accessToken = encryptedAccess ? decryptToken(encryptedAccess) : '';
   const refreshToken = decryptToken(encryptedRefresh);
-  const expiryDate = data['expiry_date'] || data['GCal_token_expiry'];
+  const rawExpiry = data['expiry_date'] || data['GCal_token_expiry'];
+  let expiryDate = rawExpiry;
+  if (rawExpiry && /^\d+$/.test(String(rawExpiry))) {
+    const numExpiry = Number(rawExpiry);
+    expiryDate = numExpiry < 1e12 ? String(numExpiry * 1000) : String(numExpiry);
+  }
   
   const clientId = process.env.GOOGLE_CLIENT_ID;
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET;

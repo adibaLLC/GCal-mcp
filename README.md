@@ -18,21 +18,27 @@ Instead, this server acts as a thin, highly reliable proxy between the MCP stand
 
 ### 1. Prerequisites
 
-You need a **Baserow Database** configured with a table (e.g., Table 759) containing the following fields for per-tenant Google OAuth credentials:
-- `GCal_access_token` (Base64 encrypted)
-- `GCal_refresh_token` (Base64 encrypted)
-- `expiry_date`
-- `GCal_Auth_Status` (Optional, object containing a value, e.g., 'Revoked')
+You need a **Baserow Database** configured with a table (e.g., Table `759` for `adiba-dent`, or Table `885` for `h-adi-ba`) containing the following fields for per-tenant Google OAuth credentials:
+- `GCal_access_token` (Base64 AES-256-CBC encrypted; `GCal_ access_token` also supported)
+- `GCal_refresh_token` (Base64 AES-256-CBC encrypted; `GCal_ refresh_token` also supported)
+- `expiry_date` (milliseconds or seconds Unix timestamp)
+- `GCal_Auth_Status` (Optional, object containing a value, e.g., `'Revoked'`)
 
 ### 2. Configuration
 
 Create a `.env` file in the root of the project with your connection and encryption details:
 
 ```env
-# Baserow Setup
+# Baserow Setup (Default 'dent' profile)
 BASEROW_URL=https://api.baserow.io
 BASEROW_DATABASE_TOKEN=your_secure_database_token
-BASEROW_TABLE_ID=your_table_id_here
+BASEROW_TABLE_ID=759
+
+# Optional Multi-Profile Overrides for ?profile=pwa (h-adi-ba)
+# PWA_CALENDARS_TABLE_ID=885
+# PWA_TENANTS_TABLE_ID=883
+# PWA_SERVICES_TABLE_ID=886
+# PWA_BASEROW_DATABASE_TOKEN=optional_separate_token
 
 # Encryption
 MASTER_ENCRYPTION_KEY=your_32_byte_aes_256_key_here
@@ -95,12 +101,15 @@ networks:
     external: true
 ```
 
-### 4. Integration with n8n
+### 4. Integration with n8n (Multi-Profile SSE Routing)
 
 To use this server in your n8n workflow, configure your MCP node as follows:
 
-1. **Connection URL:** Connect to the Server-Sent Events (SSE) endpoint: `http://localhost:3000/sse`
-2. **Tool Execution:** When the LLM calls a calendar tool (like `create-event`), it will automatically prompt for the `dentist_id` argument based on the tool schema. N8n simply passes the prompt and the LLM fulfills it. No custom headers (`X-Baserow-Row-Id`) are required at the HTTP layer.
+1. **Connection URL:**
+   * **Default (`dent` profile — `adiba-dent` Tables `759` / `754` / `755`):** `http://localhost:3000/sse`
+   * **PWA (`pwa` profile — `h-adi-ba` Tables `885` / `883` / `886`):** `http://localhost:3000/sse?profile=pwa`
+2. **Tool Execution:** When the LLM calls a calendar tool (like `create-event` or `find-available-slots`), it passes the Baserow row ID as `dentist_id`. The active SSE session profile automatically binds the correct Baserow tables, link field (`Clinic` vs `tenant`), and token without exposing table IDs in tool schemas.
+3. **`find-available-slots` Overrides:** Under the `pwa` profile, `Opening_Time`, `Closing_Time`, and `Slot_Duration` are read from the calendar row (`885`) first and fall back to the linked parent tenant (`883`).
 
 ## Tools Available
 
