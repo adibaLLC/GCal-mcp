@@ -18,7 +18,7 @@ Instead, this server acts as a thin, highly reliable proxy between the MCP stand
 
 ### 1. Prerequisites
 
-You need a **Baserow Database** configured with a table (e.g., Table `759` for `adiba-dent`, or Table `885` for `h-adi-ba`) containing the following fields for per-tenant Google OAuth credentials:
+You need a **Baserow Database** configured with a table containing the following fields for per-tenant Google OAuth credentials:
 - `GCal_access_token` (Base64 AES-256-CBC encrypted; `GCal_ access_token` also supported)
 - `GCal_refresh_token` (Base64 AES-256-CBC encrypted; `GCal_ refresh_token` also supported)
 - `expiry_date` (milliseconds or seconds Unix timestamp)
@@ -29,15 +29,15 @@ You need a **Baserow Database** configured with a table (e.g., Table `759` for `
 Create a `.env` file in the root of the project with your connection and encryption details:
 
 ```env
-# Baserow Setup (Default 'dent' profile)
+# Baserow Setup (Default profile)
 BASEROW_URL=https://api.baserow.io
 BASEROW_DATABASE_TOKEN=your_secure_database_token
-BASEROW_TABLE_ID=759
+BASEROW_TABLE_ID=your_table_id_here
 
-# Optional Multi-Profile Overrides for ?profile=pwa (h-adi-ba)
-# PWA_CALENDARS_TABLE_ID=885
-# PWA_TENANTS_TABLE_ID=883
-# PWA_SERVICES_TABLE_ID=886
+# Optional Secondary Profile Overrides (?profile=pwa)
+# PWA_CALENDARS_TABLE_ID=your_calendars_table_id
+# PWA_TENANTS_TABLE_ID=your_tenants_table_id
+# PWA_SERVICES_TABLE_ID=your_services_table_id
 # PWA_BASEROW_DATABASE_TOKEN=optional_separate_token
 
 # Encryption
@@ -106,10 +106,10 @@ networks:
 To use this server in your n8n workflow, configure your MCP node as follows:
 
 1. **Connection URL:**
-   * **Default (`dent` profile — `adiba-dent` Tables `759` / `754` / `755`):** `http://localhost:3000/sse`
-   * **PWA (`pwa` profile — `h-adi-ba` Tables `885` / `883` / `886`):** `http://localhost:3000/sse?profile=pwa`
-2. **Tool Execution:** When the LLM calls a calendar tool (like `create-event` or `find-available-slots`), it passes the Baserow row ID as `dentist_id`. The active SSE session profile automatically binds the correct Baserow tables, link field (`Clinic` vs `tenant`), and token without exposing table IDs in tool schemas.
-3. **`find-available-slots` Overrides:** Under the `pwa` profile, `Opening_Time`, `Closing_Time`, and `Slot_Duration` are read from the calendar row (`885`) first and fall back to the linked parent tenant (`883`).
+   * **Default profile:** `http://localhost:3000/sse`
+   * **Secondary profile:** `http://localhost:3000/sse?profile=pwa`
+2. **Tool Execution:** When the LLM calls a calendar tool (like `create-event` or `find-available-slots`), it passes the Baserow row ID as `dentist_id`. The active SSE session profile automatically binds the configured Baserow tables, parent link field, and token without exposing table IDs in tool schemas.
+3. **`find-available-slots` Overrides:** Under the `pwa` profile, `Opening_Time`, `Closing_Time`, and `Slot_Duration` are read from the calendar row first and fall back to the linked parent tenant row.
 
 ## Tools Available
 
