@@ -278,50 +278,25 @@ export const ToolSchemas = {
   }),
   
   'search-events': z.object({
-    dentist_id: dentistIdSchema,
-    calendarId: z.union([
-      z.string().describe(
-        "Calendar identifier(s) to search. Accepts calendar IDs (e.g., 'primary', 'user@gmail.com') OR calendar names (e.g., 'Work', 'Personal'). Single calendar: 'primary'. Multiple calendars: array ['Work', 'Personal'] or JSON string '[\"Work\", \"Personal\"]'"
-      ),
-      z.array(z.string())
-    ]).transform((val) => {
-      if (typeof val === 'string') {
-        // Try to parse JSON array if it looks like one
-        if (val.startsWith('[')) {
-          try {
-            const parsed = JSON.parse(val);
-            if (Array.isArray(parsed)) return parsed;
-          } catch { /* ignore */ }
-        }
-        return val;
+    dentist_id: z.string().describe("Dentist/calendar Baserow row ID"),
+    calendarId: z.union([z.string(), z.array(z.string())]).transform((val) => {
+      if (typeof val === 'string' && val.startsWith('[')) {
+        try {
+          const parsed = JSON.parse(val);
+          if (Array.isArray(parsed)) return parsed;
+        } catch { /* ignore */ }
       }
       return val;
-    }).describe("Calendar identifier(s) to search. Accepts calendar IDs or names. Single or multiple calendars supported."),
-    query: z.string().describe(
-      "Free text search query (searches summary, description, location, attendees, etc.)"
-    ),
+    }).describe("Calendar ID or name (e.g., 'primary')"),
+    query: z.string().describe("Text to search in events"),
     timeMin: z.string()
-      .refine(isValidIsoDateTime, "Must be ISO 8601 format: '2026-01-01T00:00:00'")
-      .describe("Start of time range (ISO 8601, e.g., '2024-01-01T00:00:00')."),
+      .refine(isValidIsoDateTime, "ISO 8601 datetime required")
+      .describe("Range start (ISO 8601)"),
     timeMax: z.string()
-      .refine(isValidIsoDateTime, "Must be ISO 8601 format: '2026-01-01T00:00:00'")
-      .describe("End of time range (ISO 8601, e.g., '2024-01-31T23:59:59')."),
-    timeZone: timeZoneSchema,
-    fields: z.array(z.enum(ALLOWED_EVENT_FIELDS)).optional().describe(
-      "Additional fields to include beyond defaults (id, summary, start, end, status, htmlLink, location, attendees)."
-    ),
-    privateExtendedProperty: z
-      .array(z.string().regex(/^[^=]+=[^=]+$/, "Must be in key=value format"))
-      .optional()
-      .describe(
-        "Filter by private extended properties (key=value). Matches events that have all specified properties."
-      ),
-    sharedExtendedProperty: z
-      .array(z.string().regex(/^[^=]+=[^=]+$/, "Must be in key=value format"))
-      .optional()
-      .describe(
-        "Filter by shared extended properties (key=value). Matches events that have all specified properties."
-      )
+      .refine(isValidIsoDateTime, "ISO 8601 datetime required")
+      .describe("Range end (ISO 8601)"),
+    timeZone: z.string().optional().describe("IANA timezone (defaults to calendar)"),
+    maxResults: z.number().int().min(1).optional().describe("Max results (default 10, max 20)")
   }),
   
   'get-event': z.object({
@@ -738,12 +713,14 @@ export const ToolSchemas = {
   ),
 
   'find-available-slots': z.object({
-    dentist_id: z.string().describe("The exact database row ID of the dentist"),
-    target_time: z.string().refine(isValidIsoDateTime, "Must be ISO 8601 format: '2026-01-01T00:00:00Z'").describe("The target time for the appointment"),
-    treatment_id: z.number().optional().describe("Optional treatment ID from Baserow"),
-    duration_minutes: z.number().optional().describe("Manual override for appointment length in minutes"),
-    buffer_minutes: z.number().optional().describe("Gap to leave between appointments in minutes (default 0)"),
-    search_days: z.number().optional().describe("How many days forward to search from target_time. Stops early if it finds 2 slots (default 30)")
+    dentist_id: z.string().describe("Dentist/calendar Baserow row ID"),
+    target_time: z.string()
+      .refine(isValidIsoDateTime, "ISO 8601 datetime required")
+      .describe("Target datetime (ISO 8601)"),
+    treatment_id: z.number().optional().describe("Baserow treatment/service ID"),
+    duration_minutes: z.number().optional().describe("Duration override in minutes"),
+    buffer_minutes: z.number().optional().describe("Gap between slots in minutes (default 0)"),
+    search_days: z.number().optional().describe("Days forward to search (default 30)")
   })
 } as const;
 
@@ -843,7 +820,7 @@ export class ToolRegistry {
     {
       name: "search-events",
       title: "Search Calendar Events",
-      description: "Search for events in a calendar by text query.",
+      description: "Search calendar events by text query.",
       annotations: READ_ONLY_ANNOTATIONS,
       schema: ToolSchemas['search-events'],
       handler: SearchEventsHandler
@@ -923,7 +900,7 @@ export class ToolRegistry {
     {
       name: "find-available-slots",
       title: "Find Available Slots",
-      description: "Find available appointment slots for a given dentist and time.",
+      description: "Find available appointment slots.",
       annotations: READ_ONLY_ANNOTATIONS,
       schema: ToolSchemas['find-available-slots'],
       handler: FindAvailableSlotsHandler

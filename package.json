@@ -22,7 +22,8 @@
   "scripts": {
     "start": "node build/index.js",
     "build": "node scripts/build.js",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node scripts/smoke-test.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.27.0",

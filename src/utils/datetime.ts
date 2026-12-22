@@ -183,3 +183,29 @@ export function createTimeObject(input: string, fallbackTimezone: string): { dat
         return { dateTime: datetime, timeZone: fallbackTimezone };
     }
 }
+
+export function formatLocalWallTime(
+    date: Date,
+    timeZone: string,
+    includeWeekday = false
+): string {
+    const parts = Object.fromEntries(
+        new Intl.DateTimeFormat('en-US', {
+            timeZone,
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            weekday: 'short',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: false,
+            hourCycle: 'h23'
+        })
+            .formatToParts(date)
+            .map((p) => [p.type, p.value])
+    );
+    const hh = parts.hour === '24' ? '00' : parts.hour;
+    const base = `${parts.year}-${parts.month}-${parts.day}T${hh}:${parts.minute}:${parts.second}`;
+    return includeWeekday ? `${base} (${parts.weekday})` : base;
+}

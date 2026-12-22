@@ -1,12 +1,58 @@
 import { CallToolResult, ErrorCode, McpError } from "@modelcontextprotocol/sdk/types.js";
 import { BaseToolHandler } from "./BaseToolHandler.js";
 import { createStructuredResponse } from "../../utils/response-builder.js";
-import { calendar_v3 } from "googleapis";
 import { authContext, resolveBaserowProfile } from "../../context.js";
+import { convertToRFC3339, formatLocalWallTime } from "../../utils/datetime.js";
+
+// ponytail: 24-slot ceiling via even sampling (keeps first, last, closest to target_time).
+// Upgrade to window-filtered query param (morning/afternoon) only if users miss specific times.
+export const MAX_SLOTS = 24;
+
+export function sampleAvailableSlots(slots: Date[], targetMs: number, maxSlots = MAX_SLOTS): Date[] {
+  if (slots.length <= maxSlots) return slots;
+
+  let closestIdx = 0;
+  let closestDiff = Math.abs(slots[0].getTime() - targetMs);
+  for (let i = 1; i < slots.length; i++) {
+    const diff = Math.abs(slots[i].getTime() - targetMs);
+    if (diff < closestDiff) {
+      closestDiff = diff;
+      closestIdx = i;
+    }
+  }
+
+  const indices = new Set<number>();
+  for (let i = 0; i < maxSlots; i++) {
+    indices.add(Math.round((i * (slots.length - 1)) / (maxSlots - 1)));
+  }
+
+  if (!indices.has(closestIdx)) {
+    if (indices.size < maxSlots) {
+      indices.add(closestIdx);
+    } else {
+      let replaceIdx = -1;
+      let replaceDist = Infinity;
+      for (const idx of indices) {
+        if (idx === 0 || idx === slots.length - 1) continue;
+        const dist = Math.abs(idx - closestIdx);
+        if (dist < replaceDist) {
+          replaceDist = dist;
+          replaceIdx = idx;
+        }
+      }
+      if (replaceIdx !== -1) {
+        indices.delete(replaceIdx);
+        indices.add(closestIdx);
+      }
+    }
+  }
+
+  return Array.from(indices).sort((a, b) => a - b).map((i) => slots[i]);
+}
 
 interface FindAvailableSlotsArgs {
   target_time: string;
-  dentist_id: number;
+  dentist_id: string | number;
   treatment_id?: number;
   duration_minutes?: number;
   buffer_minutes?: number;
@@ -143,7 +189,7 @@ export class FindAvailableSlotsHandler extends BaseToolHandler {
 
         // Generate possible slots
         const slotIncrementMs = 15 * 60 * 1000;
-        const slots = [];
+        const slots: Date[] = [];
         
         const nowMs = Date.now();
         const totalNeededMs = (duration + buffer_minutes) * 60 * 1000;
@@ -189,24 +235,6 @@ export class FindAvailableSlotsHandler extends BaseToolHandler {
             }
 
             if (!hasConflict) {
-                // Booking end time is deducted by 1 minute
-                const bookingEnd = new Date(slotEnd.getTime() - 60 * 1000);
-                
-                const formatter = new Intl.DateTimeFormat('en-US', {
-                    timeZone,
-                    weekday: 'long',
-                    month: 'short',
-                    day: 'numeric',
-                    hour: '2-digit',
-                    minute: '2-digit',
-                    hour12: false
-                });
-                
-                // Format display text strictly without timezone to prevent LLM confusion
-                let displayText = formatter.format(slotStart);
-                // "Monday, Aug 5, 14:00" format in en-US. We remove any commas.
-                displayText = displayText.replace(/,/g, '');
-
                 const dayStr = slotStart.toISOString().split('T')[0];
                 if (!availableDays.has(dayStr)) {
                     if (availableDays.size >= 2) {
@@ -215,26 +243,23 @@ export class FindAvailableSlotsHandler extends BaseToolHandler {
                     availableDays.add(dayStr);
                 }
 
-                slots.push({
-                    start: slotStart.toISOString(),
-                    end: slotEnd.toISOString(),
-                    booking_end: bookingEnd.toISOString(),
-                    display_text: displayText
-                });
+                slots.push(slotStart);
             }
 
             currentTimeMs += slotIncrementMs;
         }
 
-        const finalSlots = slots; // already capped at 2 days by the loop break
+        const parsedTargetMs = new Date(convertToRFC3339(target_time, timeZone)).getTime();
+        const targetMs = isNaN(parsedTargetMs) ? targetDate.getTime() : parsedTargetMs;
+        const sampledSlots = sampleAvailableSlots(slots, targetMs, MAX_SLOTS);
+        const availableSlots = sampledSlots.map((slot) => formatLocalWallTime(slot, timeZone, true));
 
         return createStructuredResponse({
             status: "success",
-            calendar_id: calendarIdToCheck,
             timezone: timeZone,
             duration_used: duration,
-            slots_found: finalSlots.length,
-            available_slots: finalSlots
+            slots_found: slots.length,
+            available_slots: availableSlots
         });
     }
 }
